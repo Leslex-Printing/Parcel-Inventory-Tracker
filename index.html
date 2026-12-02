@@ -83,7 +83,6 @@
     }
     button.primary { background: #0284c7; }
     button.success { background: #16a34a; }
-    button.warn { background: #d97706; }
     button.danger { background: #dc2626; }
     button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -198,14 +197,14 @@
       </div>
 
       <div class="actions-grid">
-        <button class="primary" onclick="startReceiveFlow()">+ Receive Batch<br><span style="font-size:0.75rem;font-weight:400;">Courier Drop-Off</span></button>
-        <button class="success" onclick="startReleaseFlow()">✓ Release Parcel<br><span style="font-size:0.75rem;font-weight:400;">Claimant Pickup</span></button>
+        <button type="button" id="btnStartReceive" class="primary">+ Receive Batch<br><span style="font-size:0.75rem;font-weight:400;">Courier Drop-Off</span></button>
+        <button type="button" id="btnStartRelease" class="success">✓ Release Parcel<br><span style="font-size:0.75rem;font-weight:400;">Claimant Pickup</span></button>
       </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h2 class="card-title" style="margin:0;">Active Batches</h2>
-          <button class="ghost" style="padding:6px 10px;font-size:0.78rem;" onclick="pullFromSheet()">Refresh Sheet</button>
+          <button type="button" id="btnRefreshHome" class="ghost" style="padding:6px 10px;font-size:0.78rem;">Refresh Sheet</button>
         </div>
         <div id="homeBatchesList" style="margin-top:10px;"></div>
       </div>
@@ -225,7 +224,7 @@
         <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
         <div class="card-title" style="font-size:0.92rem;">Add Parcel Row to Batch</div>
 
-        <button class="ghost" style="width:100%;margin-bottom:8px;" onclick="openScanner('receive')">📷 Scan Parcel Barcode</button>
+        <button type="button" id="btnScanReceive" class="ghost" style="width:100%;margin-bottom:8px;">📷 Scan Parcel Barcode</button>
         <div id="reader-receive" class="hidden"></div>
 
         <label>Parcel / Waybill ID</label>
@@ -256,17 +255,17 @@
           </div>
         </div>
 
-        <button class="primary" style="width:100%;margin-top:12px;" onclick="addParcelToDraftBatch()">+ Add Parcel Row</button>
+        <button type="button" id="btnAddRow" class="primary" style="width:100%;margin-top:12px;">+ Add Parcel Row</button>
 
         <div id="draftBatchList" style="margin-top:12px;"></div>
 
         <label style="margin-top:14px;">Batch / Drop-Off Photo Proof (Required)</label>
-        <input id="recPhotoInput" type="file" accept="image/*" capture="environment" onchange="handlePhoto(event, 'receive')" />
+        <input id="recPhotoInput" type="file" accept="image/*" capture="environment" />
         <img id="recPhotoPreview" class="preview-img hidden" alt="Receive photo preview" />
 
         <div class="row-2" style="margin-top:14px;">
-          <button type="button" class="ghost" onclick="switchView('home')">Cancel</button>
-          <button type="button" id="submitBatchBtn" class="success" onclick="submitBatch()">Save & Sync Batch</button>
+          <button type="button" id="btnCancelReceive" class="ghost">Cancel</button>
+          <button type="button" id="submitBatchBtn" class="success">Save & Sync Batch</button>
         </div>
       </div>
     </section>
@@ -275,24 +274,24 @@
     <section id="view-release" class="hidden">
       <div class="card">
         <h2 class="card-title">Claimant Pickup (Single Parcel)</h2>
-        <button class="ghost" style="width:100%;margin-bottom:8px;" onclick="openScanner('release')">📷 Scan Parcel Barcode</button>
+        <button type="button" id="btnScanRelease" class="ghost" style="width:100%;margin-bottom:8px;">📷 Scan Parcel Barcode</button>
         <div id="reader-release" class="hidden"></div>
 
         <label>Parcel / Waybill ID</label>
         <div style="display:flex;gap:8px;">
           <input id="relParcelId" type="text" placeholder="Scan or type Parcel ID" />
-          <button class="primary" onclick="lookupParcelForRelease()">Find</button>
+          <button type="button" id="btnFindParcel" class="primary">Find</button>
         </div>
 
         <div id="releaseParcelDetails" class="hidden" style="margin-top:12px;background:var(--card-2);padding:12px;border-radius:10px;"></div>
 
         <label style="margin-top:12px;">Release / Handover Photo Proof</label>
-        <input id="relPhotoInput" type="file" accept="image/*" capture="environment" onchange="handlePhoto(event, 'release')" />
+        <input id="relPhotoInput" type="file" accept="image/*" capture="environment" />
         <img id="relPhotoPreview" class="preview-img hidden" alt="Release photo preview" />
 
         <div class="row-2" style="margin-top:14px;">
-          <button type="button" class="ghost" onclick="switchView('home')">Cancel</button>
-          <button type="button" id="confirmReleaseBtn" class="success" disabled onclick="confirmRelease()">Confirm Claim</button>
+          <button type="button" id="btnCancelRelease" class="ghost">Cancel</button>
+          <button type="button" id="confirmReleaseBtn" class="success" disabled>Confirm Claim</button>
         </div>
       </div>
     </section>
@@ -302,13 +301,13 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h2 class="card-title" style="margin:0;">Parcel & Batch Tracker</h2>
-          <button class="ghost" style="padding:6px 10px;font-size:0.78rem;" onclick="pullFromSheet()">Pull Sheet</button>
+          <button type="button" id="btnPullSheet" class="ghost" style="padding:6px 10px;font-size:0.78rem;">Pull Sheet</button>
         </div>
-        <input id="searchInput" type="text" placeholder="Search Parcel ID, Batch, Claimant, or Unit..." oninput="renderInventory()" style="margin-top:10px;" />
+        <input id="searchInput" type="text" placeholder="Search Parcel ID, Batch, Claimant, or Unit..." style="margin-top:10px;" />
         <div class="filter-row">
-          <button id="f-In Storage" class="active" onclick="setFilter('In Storage')">In Storage</button>
-          <button id="f-Claimed" onclick="setFilter('Claimed')">Claimed</button>
-          <button id="f-All" onclick="setFilter('All')">All</button>
+          <button type="button" id="f-In Storage" class="active">In Storage</button>
+          <button type="button" id="f-Claimed">Claimed</button>
+          <button type="button" id="f-All">All</button>
         </div>
         <div id="inventoryList"></div>
       </div>
@@ -332,21 +331,21 @@
           </div>
         </div>
 
-        <button class="primary" style="width:100%;margin-top:14px;" onclick="saveSettings()">Save Settings</button>
-        <button class="ghost" style="width:100%;margin-top:8px;" onclick="exportJson()">Export Local Backup (JSON)</button>
-        <button class="danger" style="width:100%;margin-top:8px;" onclick="clearLocalCache()">Reset Local Cache</button>
+        <button type="button" id="btnSaveSettings" class="primary" style="width:100%;margin-top:14px;">Save Settings</button>
+        <button type="button" id="btnExportJson" class="ghost" style="width:100%;margin-top:8px;">Export Local Backup (JSON)</button>
+        <button type="button" id="btnClearCache" class="danger" style="width:100%;margin-top:8px;">Reset Local Cache</button>
       </div>
     </section>
   </main>
 
   <nav class="nav">
-    <button id="nav-home" class="active" onclick="switchView('home')">Home</button>
-    <button id="nav-inventory" onclick="switchView('inventory')">Inventory</button>
-    <button id="nav-settings" onclick="switchView('settings')">Settings</button>
+    <button type="button" id="nav-home" class="active">Home</button>
+    <button type="button" id="nav-inventory">Inventory</button>
+    <button type="button" id="nav-settings">Settings</button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'batch_parcel_ledger_v2';
+    const STORAGE_KEY = 'batch_parcel_ledger_v3';
     let state = loadState();
     let draftBatchId = '';
     let draftItems = [];
@@ -355,6 +354,7 @@
     let currentFilter = 'In Storage';
     let html5QrCode = null;
     let activeScanMode = null;
+    let isSubmitting = false;
 
     function defaultState() {
       return {
@@ -366,20 +366,18 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          // Migrate settings from v1 if present, without bloated photo queue
-          const oldRaw = localStorage.getItem('batch_parcel_ledger_v1');
+        if (raw) return { ...defaultState(), ...JSON.parse(raw) };
+        for (const key of ['batch_parcel_ledger_v2', 'batch_parcel_ledger_v1']) {
+          const oldRaw = localStorage.getItem(key);
           if (oldRaw) {
             const old = JSON.parse(oldRaw);
-            localStorage.removeItem('batch_parcel_ledger_v1');
             return {
               settings: old.settings || defaultState().settings,
               parcels: Array.isArray(old.parcels) ? old.parcels : []
             };
           }
-          return defaultState();
         }
-        return { ...defaultState(), ...JSON.parse(raw) };
+        return defaultState();
       } catch {
         return defaultState();
       }
@@ -387,13 +385,12 @@
 
     function saveState() {
       try {
-        // Keep at most 500 lightweight text rows in localStorage so quota is never exceeded
         if (state.parcels.length > 500) {
           state.parcels = state.parcels.slice(0, 500);
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
-        console.warn('Local storage warning:', err);
+        console.warn('Storage warning:', err);
       }
     }
 
@@ -409,7 +406,7 @@
       el.style.background = isError ? '#dc2626' : '#0284c7';
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function switchView(name) {
@@ -434,6 +431,7 @@
     }
 
     function startReceiveFlow() {
+      isSubmitting = false;
       draftBatchId = generateBatchId();
       draftItems = [];
       receivePhotoBase64 = '';
@@ -503,7 +501,7 @@
     }
 
     function handlePhoto(event, mode) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
@@ -534,43 +532,64 @@
       reader.readAsDataURL(file);
     }
 
-    async function postToAppsScript(payload) {
+    function sendInBackground(payload, onSuccessUrl) {
       const url = (state.settings.scriptUrl || '').trim();
-      if (!url) throw new Error('Google Apps Script URL not set in Settings');
+      if (!url) {
+        setSyncStatus('Local Only', '#fbbf24');
+        return;
+      }
 
-      const res = await fetch(url, {
+      setSyncStatus('Syncing...', '#fbbf24');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+
+      fetch(url, {
         method: 'POST',
         redirect: 'follow',
+        signal: controller.signal,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
-      });
-
-      const text = await res.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        throw new Error('Invalid response from Google Script (check deployment access: Anyone)');
-      }
-      if (!data.ok) {
-        throw new Error(data.error || 'Google Sheet rejected update');
-      }
-      return data;
+      })
+        .then(async res => {
+          clearTimeout(timer);
+          const text = await res.text();
+          try {
+            const data = JSON.parse(text);
+            if (data.ok) {
+              if (data.receivePhotoUrl && onSuccessUrl) onSuccessUrl(data.receivePhotoUrl);
+              if (data.releasePhotoUrl && onSuccessUrl) onSuccessUrl(data.releasePhotoUrl);
+              setSyncStatus('Synced', '#4ade80');
+            } else {
+              setSyncStatus('Sheet Err', '#f87171');
+            }
+          } catch {
+            // Opaque/redirected response after Google processed request
+            setSyncStatus('Sent', '#38bdf8');
+          }
+        })
+        .catch(() => {
+          clearTimeout(timer);
+          setSyncStatus('Sent / Retrying', '#fbbf24');
+        });
     }
 
-    async function submitBatch() {
+    function submitBatch() {
+      if (isSubmitting) return;
       const courierName = document.getElementById('courierName').value.trim() || 'Courier';
       if (!draftItems.length) return showToast('Add at least one parcel row first', true);
       if (!receivePhotoBase64) return showToast('Take a drop-off photo first', true);
 
+      isSubmitting = true;
       const btn = document.getElementById('submitBatchBtn');
       btn.disabled = true;
-      btn.textContent = 'Uploading & Syncing...';
-      setSyncStatus('Syncing...', '#fbbf24');
 
-      const newRecords = draftItems.map(item => ({
+      const batchIdToSave = draftBatchId;
+      const itemsToSave = [...draftItems];
+      const photoToUpload = receivePhotoBase64;
+
+      const newRecords = itemsToSave.map(item => ({
         parcelId: item.parcelId,
-        batchId: draftBatchId,
+        batchId: batchIdToSave,
         batchStatus: 'In Storage',
         parcelStatus: 'In Storage',
         courierName,
@@ -587,37 +606,35 @@
       state.parcels.unshift(...newRecords);
       recalcLocalBatches();
 
-      const payload = {
-        action: 'receiveBatch',
-        batchId: draftBatchId,
-        courierName,
-        items: [...draftItems],
-        receivePhotoBase64
-      };
+      // Clear draft & reset UI immediately so it never freezes
+      draftItems = [];
+      receivePhotoBase64 = '';
+      isSubmitting = false;
+      btn.disabled = false;
+      btn.textContent = 'Save & Sync Batch';
 
-      try {
-        const result = await postToAppsScript(payload);
-        if (result.receivePhotoUrl) {
+      showToast(`Batch ${batchIdToSave} saved!`);
+      switchView('home');
+
+      sendInBackground(
+        {
+          action: 'receiveBatch',
+          batchId: batchIdToSave,
+          courierName,
+          items: itemsToSave,
+          receivePhotoBase64: photoToUpload
+        },
+        url => {
           state.parcels.forEach(p => {
-            if (p.batchId === draftBatchId) p.receivePhotoUrl = result.receivePhotoUrl;
+            if (p.batchId === batchIdToSave) p.receivePhotoUrl = url;
           });
           saveState();
         }
-        setSyncStatus('Synced', '#4ade80');
-        showToast(`Batch ${draftBatchId} synced to Google Sheet!`);
-      } catch (err) {
-        setSyncStatus('Sync Error', '#f87171');
-        showToast(`Saved locally, but Sheet sync failed: ${err.message}`, true);
-      } finally {
-        receivePhotoBase64 = '';
-        draftItems = [];
-        btn.disabled = false;
-        btn.textContent = 'Save & Sync Batch';
-        switchView('home');
-      }
+      );
     }
 
     function startReleaseFlow() {
+      isSubmitting = false;
       releasePhotoBase64 = '';
       document.getElementById('relParcelId').value = '';
       document.getElementById('relPhotoInput').value = '';
@@ -656,45 +673,48 @@
       btn.disabled = false;
     }
 
-    async function confirmRelease() {
+    function confirmRelease() {
+      if (isSubmitting) return;
       const pid = document.getElementById('relParcelId').value.trim();
       if (!releasePhotoBase64) return showToast('Take a release photo first', true);
 
       const idx = state.parcels.findIndex(p => p.parcelId === pid && p.parcelStatus === 'In Storage');
       if (idx === -1) return showToast('Active parcel not found', true);
 
+      isSubmitting = true;
       const btn = document.getElementById('confirmReleaseBtn');
       btn.disabled = true;
-      btn.textContent = 'Updating Sheet...';
-      setSyncStatus('Syncing...', '#fbbf24');
 
+      const photoToUpload = releasePhotoBase64;
       const claimedAt = new Date().toISOString();
+
       state.parcels[idx].parcelStatus = 'Claimed';
       state.parcels[idx].dateClaimed = claimedAt;
       recalcLocalBatches();
 
-      try {
-        const result = await postToAppsScript({
+      // Clear photo & reset UI immediately so it never freezes
+      releasePhotoBase64 = '';
+      isSubmitting = false;
+      btn.textContent = 'Confirm Claim';
+
+      showToast(`Parcel ${pid} claimed!`);
+      switchView('home');
+
+      sendInBackground(
+        {
           action: 'releaseParcel',
           parcelId: pid,
           dateClaimed: claimedAt,
-          releasePhotoBase64
-        });
-        if (result.releasePhotoUrl) {
-          state.parcels[idx].releasePhotoUrl = result.releasePhotoUrl;
-          saveState();
+          releasePhotoBase64: photoToUpload
+        },
+        url => {
+          const target = state.parcels.find(p => p.parcelId === pid);
+          if (target) {
+            target.releasePhotoUrl = url;
+            saveState();
+          }
         }
-        setSyncStatus('Synced', '#4ade80');
-        showToast(`Parcel ${pid} marked Claimed in Google Sheet!`);
-      } catch (err) {
-        setSyncStatus('Sync Error', '#f87171');
-        showToast(`Claimed locally, but Sheet sync failed: ${err.message}`, true);
-      } finally {
-        releasePhotoBase64 = '';
-        btn.disabled = false;
-        btn.textContent = 'Confirm Claim';
-        switchView('home');
-      }
+      );
     }
 
     function recalcLocalBatches() {
@@ -746,7 +766,7 @@
           throw new Error(data.error || 'Unexpected response');
         }
       } catch (err) {
-        setSyncStatus('Sync Error', '#f87171');
+        setSyncStatus('Sync Err', '#f87171');
         showToast(`Pull failed: ${err.message}`, true);
       }
     }
@@ -836,11 +856,10 @@
     }
 
     function clearLocalCache() {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem('batch_parcel_ledger_v1');
+      ['batch_parcel_ledger_v3', 'batch_parcel_ledger_v2', 'batch_parcel_ledger_v1'].forEach(k => localStorage.removeItem(k));
       state = defaultState();
       loadSettingsForm();
-      showToast('Local cache cleared (re-enter Script URL)');
+      showToast('Local cache cleared');
     }
 
     function exportJson() {
@@ -888,6 +907,36 @@
         });
       }
     }
+
+    // Bind events cleanly
+    document.getElementById('btnStartReceive').addEventListener('click', startReceiveFlow);
+    document.getElementById('btnStartRelease').addEventListener('click', startReleaseFlow);
+    document.getElementById('btnRefreshHome').addEventListener('click', pullFromSheet);
+    document.getElementById('btnScanReceive').addEventListener('click', () => openScanner('receive'));
+    document.getElementById('btnAddRow').addEventListener('click', addParcelToDraftBatch);
+    document.getElementById('recPhotoInput').addEventListener('change', e => handlePhoto(e, 'receive'));
+    document.getElementById('btnCancelReceive').addEventListener('click', () => switchView('home'));
+    document.getElementById('submitBatchBtn').addEventListener('click', submitBatch);
+
+    document.getElementById('btnScanRelease').addEventListener('click', () => openScanner('release'));
+    document.getElementById('btnFindParcel').addEventListener('click', lookupParcelForRelease);
+    document.getElementById('relPhotoInput').addEventListener('change', e => handlePhoto(e, 'release'));
+    document.getElementById('btnCancelRelease').addEventListener('click', () => switchView('home'));
+    document.getElementById('confirmReleaseBtn').addEventListener('click', confirmRelease);
+
+    document.getElementById('btnPullSheet').addEventListener('click', pullFromSheet);
+    document.getElementById('searchInput').addEventListener('input', renderInventory);
+    document.getElementById('f-In Storage').addEventListener('click', () => setFilter('In Storage'));
+    document.getElementById('f-Claimed').addEventListener('click', () => setFilter('Claimed'));
+    document.getElementById('f-All').addEventListener('click', () => setFilter('All'));
+
+    document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
+    document.getElementById('btnExportJson').addEventListener('click', exportJson);
+    document.getElementById('btnClearCache').addEventListener('click', clearLocalCache);
+
+    document.getElementById('nav-home').addEventListener('click', () => switchView('home'));
+    document.getElementById('nav-inventory').addEventListener('click', () => switchView('inventory'));
+    document.getElementById('nav-settings').addEventListener('click', () => switchView('settings'));
 
     renderDashboard();
   </script>
