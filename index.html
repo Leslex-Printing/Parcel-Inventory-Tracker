@@ -127,7 +127,6 @@
     .b-storage { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .b-partial { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
     .b-claimed, .b-completed { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .b-pending { background: rgba(239, 68, 68, 0.2); color: #f87171; }
     .preview-img {
       width: 100%;
       max-height: 220px;
@@ -136,7 +135,6 @@
       margin-top: 8px;
       border: 1px solid var(--border);
     }
-    #reader { width: 100%; border-radius: 12px; overflow: hidden; margin-top: 8px; }
     .nav {
       position: fixed;
       bottom: 0;
@@ -164,6 +162,8 @@
       font-size: 0.85rem;
       font-weight: 600;
       z-index: 50;
+      max-width: 90%;
+      text-align: center;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
     .filter-row { display: flex; gap: 8px; margin: 10px 0; overflow-x: auto; }
@@ -174,7 +174,7 @@
 <body>
   <header>
     <h1>Batch Parcel Ledger</h1>
-    <span id="queuePill" class="pill">Queue: 0</span>
+    <span id="syncPill" class="pill">Ready</span>
   </header>
 
   <div id="toast" class="toast hidden"></div>
@@ -205,7 +205,7 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h2 class="card-title" style="margin:0;">Active Batches</h2>
-          <button class="ghost" style="padding:6px 10px;font-size:0.78rem;" onclick="flushQueue()">Sync Now</button>
+          <button class="ghost" style="padding:6px 10px;font-size:0.78rem;" onclick="pullFromSheet()">Refresh Sheet</button>
         </div>
         <div id="homeBatchesList" style="margin-top:10px;"></div>
       </div>
@@ -265,8 +265,8 @@
         <img id="recPhotoPreview" class="preview-img hidden" alt="Receive photo preview" />
 
         <div class="row-2" style="margin-top:14px;">
-          <button class="ghost" onclick="switchView('home')">Cancel</button>
-          <button class="success" onclick="submitBatch()">Save & Sync Batch</button>
+          <button type="button" class="ghost" onclick="switchView('home')">Cancel</button>
+          <button type="button" id="submitBatchBtn" class="success" onclick="submitBatch()">Save & Sync Batch</button>
         </div>
       </div>
     </section>
@@ -291,8 +291,8 @@
         <img id="relPhotoPreview" class="preview-img hidden" alt="Release photo preview" />
 
         <div class="row-2" style="margin-top:14px;">
-          <button class="ghost" onclick="switchView('home')">Cancel</button>
-          <button id="confirmReleaseBtn" class="success" disabled onclick="confirmRelease()">Confirm Claim</button>
+          <button type="button" class="ghost" onclick="switchView('home')">Cancel</button>
+          <button type="button" id="confirmReleaseBtn" class="success" disabled onclick="confirmRelease()">Confirm Claim</button>
         </div>
       </div>
     </section>
@@ -334,6 +334,7 @@
 
         <button class="primary" style="width:100%;margin-top:14px;" onclick="saveSettings()">Save Settings</button>
         <button class="ghost" style="width:100%;margin-top:8px;" onclick="exportJson()">Export Local Backup (JSON)</button>
+        <button class="danger" style="width:100%;margin-top:8px;" onclick="clearLocalCache()">Reset Local Cache</button>
       </div>
     </section>
   </main>
@@ -345,7 +346,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'batch_parcel_ledger_v1';
+    const STORAGE_KEY = 'batch_parcel_ledger_v2';
     let state = loadState();
     let draftBatchId = '';
     let draftItems = [];
@@ -358,23 +359,48 @@
     function defaultState() {
       return {
         settings: { scriptUrl: '', defaultFee: 10, currency: '₱' },
-        parcels: [],
-        queue: []
+        parcels: []
       };
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+        if (!raw) {
+          // Migrate settings from v1 if present, without bloated photo queue
+          const oldRaw = localStorage.getItem('batch_parcel_ledger_v1');
+          if (oldRaw) {
+            const old = JSON.parse(oldRaw);
+            localStorage.removeItem('batch_parcel_ledger_v1');
+            return {
+              settings: old.settings || defaultState().settings,
+              parcels: Array.isArray(old.parcels) ? old.parcels : []
+            };
+          }
+          return defaultState();
+        }
+        return { ...defaultState(), ...JSON.parse(raw) };
       } catch {
         return defaultState();
       }
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateQueuePill();
+      try {
+        // Keep at most 500 lightweight text rows in localStorage so quota is never exceeded
+        if (state.parcels.length > 500) {
+          state.parcels = state.parcels.slice(0, 500);
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Local storage warning:', err);
+      }
+    }
+
+    function setSyncStatus(label, color = '#38bdf8') {
+      const pill = document.getElementById('syncPill');
+      pill.textContent = label;
+      pill.style.color = color;
     }
 
     function showToast(msg, isError = false) {
@@ -383,7 +409,7 @@
       el.style.background = isError ? '#dc2626' : '#0284c7';
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     function switchView(name) {
@@ -419,6 +445,9 @@
       document.getElementById('recFee').value = state.settings.defaultFee;
       document.getElementById('recPhotoInput').value = '';
       document.getElementById('recPhotoPreview').classList.add('hidden');
+      const btn = document.getElementById('submitBatchBtn');
+      btn.disabled = false;
+      btn.textContent = 'Save & Sync Batch';
       renderDraftBatch();
       switchView('receive');
     }
@@ -468,7 +497,7 @@
             <strong>${item.parcelId}</strong> — ${item.claimantName} (${item.unitNumber})<br>
             <span style="font-size:0.75rem;color:var(--muted);">${state.settings.currency}${item.fee} · ${item.paymentStatus}</span>
           </div>
-          <button class="danger" style="padding:6px 10px;font-size:0.75rem;" onclick="removeDraftItem(${idx})">✕</button>
+          <button type="button" class="danger" style="padding:6px 10px;font-size:0.75rem;" onclick="removeDraftItem(${idx})">✕</button>
         </div>
       `).join('');
     }
@@ -480,14 +509,14 @@
       reader.onload = e => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 1000;
+          const maxW = 900;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement('canvas');
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL('image/jpeg', 0.7);
+          const compressed = canvas.toDataURL('image/jpeg', 0.65);
           if (mode === 'receive') {
             receivePhotoBase64 = compressed;
             const prev = document.getElementById('recPhotoPreview');
@@ -505,10 +534,39 @@
       reader.readAsDataURL(file);
     }
 
-    function submitBatch() {
+    async function postToAppsScript(payload) {
+      const url = (state.settings.scriptUrl || '').trim();
+      if (!url) throw new Error('Google Apps Script URL not set in Settings');
+
+      const res = await fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error('Invalid response from Google Script (check deployment access: Anyone)');
+      }
+      if (!data.ok) {
+        throw new Error(data.error || 'Google Sheet rejected update');
+      }
+      return data;
+    }
+
+    async function submitBatch() {
       const courierName = document.getElementById('courierName').value.trim() || 'Courier';
-      if (!draftItems.length) return showToast('Add at least one parcel row', true);
+      if (!draftItems.length) return showToast('Add at least one parcel row first', true);
       if (!receivePhotoBase64) return showToast('Take a drop-off photo first', true);
+
+      const btn = document.getElementById('submitBatchBtn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading & Syncing...';
+      setSyncStatus('Syncing...', '#fbbf24');
 
       const newRecords = draftItems.map(item => ({
         parcelId: item.parcelId,
@@ -521,7 +579,7 @@
         fee: item.fee,
         paymentStatus: item.paymentStatus,
         dateReceived: item.dateReceived,
-        receivePhotoUrl: '(Uploaded to Drive)',
+        receivePhotoUrl: '',
         dateClaimed: '',
         releasePhotoUrl: ''
       }));
@@ -533,12 +591,30 @@
         action: 'receiveBatch',
         batchId: draftBatchId,
         courierName,
-        items: draftItems,
+        items: [...draftItems],
         receivePhotoBase64
       };
-      enqueueAndSync(payload);
-      showToast(`Batch ${draftBatchId} saved (${draftItems.length} parcels)`);
-      switchView('home');
+
+      try {
+        const result = await postToAppsScript(payload);
+        if (result.receivePhotoUrl) {
+          state.parcels.forEach(p => {
+            if (p.batchId === draftBatchId) p.receivePhotoUrl = result.receivePhotoUrl;
+          });
+          saveState();
+        }
+        setSyncStatus('Synced', '#4ade80');
+        showToast(`Batch ${draftBatchId} synced to Google Sheet!`);
+      } catch (err) {
+        setSyncStatus('Sync Error', '#f87171');
+        showToast(`Saved locally, but Sheet sync failed: ${err.message}`, true);
+      } finally {
+        receivePhotoBase64 = '';
+        draftItems = [];
+        btn.disabled = false;
+        btn.textContent = 'Save & Sync Batch';
+        switchView('home');
+      }
     }
 
     function startReleaseFlow() {
@@ -547,7 +623,9 @@
       document.getElementById('relPhotoInput').value = '';
       document.getElementById('relPhotoPreview').classList.add('hidden');
       document.getElementById('releaseParcelDetails').classList.add('hidden');
-      document.getElementById('confirmReleaseBtn').disabled = true;
+      const btn = document.getElementById('confirmReleaseBtn');
+      btn.disabled = true;
+      btn.textContent = 'Confirm Claim';
       switchView('release');
     }
 
@@ -578,28 +656,45 @@
       btn.disabled = false;
     }
 
-    function confirmRelease() {
+    async function confirmRelease() {
       const pid = document.getElementById('relParcelId').value.trim();
       if (!releasePhotoBase64) return showToast('Take a release photo first', true);
 
       const idx = state.parcels.findIndex(p => p.parcelId === pid && p.parcelStatus === 'In Storage');
       if (idx === -1) return showToast('Active parcel not found', true);
 
+      const btn = document.getElementById('confirmReleaseBtn');
+      btn.disabled = true;
+      btn.textContent = 'Updating Sheet...';
+      setSyncStatus('Syncing...', '#fbbf24');
+
       const claimedAt = new Date().toISOString();
       state.parcels[idx].parcelStatus = 'Claimed';
       state.parcels[idx].dateClaimed = claimedAt;
-      state.parcels[idx].releasePhotoUrl = '(Uploaded to Drive)';
       recalcLocalBatches();
 
-      enqueueAndSync({
-        action: 'releaseParcel',
-        parcelId: pid,
-        dateClaimed: claimedAt,
-        releasePhotoBase64
-      });
-
-      showToast(`Parcel ${pid} marked as Claimed`);
-      switchView('home');
+      try {
+        const result = await postToAppsScript({
+          action: 'releaseParcel',
+          parcelId: pid,
+          dateClaimed: claimedAt,
+          releasePhotoBase64
+        });
+        if (result.releasePhotoUrl) {
+          state.parcels[idx].releasePhotoUrl = result.releasePhotoUrl;
+          saveState();
+        }
+        setSyncStatus('Synced', '#4ade80');
+        showToast(`Parcel ${pid} marked Claimed in Google Sheet!`);
+      } catch (err) {
+        setSyncStatus('Sync Error', '#f87171');
+        showToast(`Claimed locally, but Sheet sync failed: ${err.message}`, true);
+      } finally {
+        releasePhotoBase64 = '';
+        btn.disabled = false;
+        btn.textContent = 'Confirm Claim';
+        switchView('home');
+      }
     }
 
     function recalcLocalBatches() {
@@ -619,44 +714,15 @@
       saveState();
     }
 
-    function enqueueAndSync(payload) {
-      state.queue.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), payload });
-      saveState();
-      flushQueue();
-    }
-
-    async function flushQueue() {
-      const url = state.settings.scriptUrl.trim();
-      if (!url || !state.queue.length) {
-        updateQueuePill();
-        return;
-      }
-      const remaining = [];
-      for (const job of state.queue) {
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(job.payload)
-          });
-          const data = await res.json();
-          if (!data.ok) remaining.push(job);
-        } catch {
-          remaining.push(job);
-        }
-      }
-      state.queue = remaining;
-      saveState();
-    }
-
     async function pullFromSheet() {
-      const url = state.settings.scriptUrl.trim();
-      if (!url) return showToast('Set Google Apps Script URL first', true);
+      const url = (state.settings.scriptUrl || '').trim();
+      if (!url) return showToast('Set Google Apps Script URL in Settings first', true);
+      setSyncStatus('Pulling...', '#fbbf24');
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { redirect: 'follow' });
         const data = await res.json();
         if (data.ok && Array.isArray(data.parcels)) {
-          state.parcels = data.parcels.map(r => ({
+          state.parcels = data.parcels.reverse().map(r => ({
             parcelId: String(r['Parcel ID'] || ''),
             batchId: String(r['Batch ID'] || ''),
             batchStatus: String(r['Batch Status'] || 'In Storage'),
@@ -674,17 +740,15 @@
           saveState();
           renderInventory();
           renderDashboard();
-          showToast('Synced latest rows from Google Sheet');
+          setSyncStatus('Synced', '#4ade80');
+          showToast(`Pulled ${state.parcels.length} rows from Google Sheet`);
+        } else {
+          throw new Error(data.error || 'Unexpected response');
         }
-      } catch {
-        showToast('Failed to pull from Google Sheet', true);
+      } catch (err) {
+        setSyncStatus('Sync Error', '#f87171');
+        showToast(`Pull failed: ${err.message}`, true);
       }
-    }
-
-    function updateQueuePill() {
-      const pill = document.getElementById('queuePill');
-      pill.textContent = state.queue.length ? `Pending Sync: ${state.queue.length}` : 'Synced';
-      pill.style.color = state.queue.length ? '#fbbf24' : '#4ade80';
     }
 
     function renderDashboard() {
@@ -768,8 +832,15 @@
       state.settings.defaultFee = parseFloat(document.getElementById('cfgDefaultFee').value || 10);
       state.settings.currency = document.getElementById('cfgCurrency').value.trim() || '₱';
       saveState();
-      flushQueue();
       showToast('Settings saved');
+    }
+
+    function clearLocalCache() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('batch_parcel_ledger_v1');
+      state = defaultState();
+      loadSettingsForm();
+      showToast('Local cache cleared (re-enter Script URL)');
     }
 
     function exportJson() {
@@ -819,7 +890,6 @@
     }
 
     renderDashboard();
-    updateQueuePill();
   </script>
 </body>
 </html>
