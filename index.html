@@ -134,6 +134,12 @@
       margin-top: 8px;
       border: 1px solid var(--border);
     }
+    #reader-receive, #reader-release {
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
     .nav {
       position: fixed;
       bottom: 0;
@@ -222,9 +228,15 @@
         <input id="courierName" type="text" placeholder="e.g., SPX / J&T / Rider Name" />
 
         <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
-        <div class="card-title" style="font-size:0.92rem;">Add Parcel Row to Batch</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="card-title" style="font-size:0.92rem;margin:0;">Add Parcel Row to Batch</div>
+          <span id="scanStatusBadge" class="pill" style="color:var(--muted);">Scanner Off</span>
+        </div>
 
-        <button type="button" id="btnScanReceive" class="ghost" style="width:100%;margin-bottom:8px;">📷 Scan Parcel Barcode</button>
+        <div class="row-2" style="margin-top:8px;">
+          <button type="button" id="btnScanReceive" class="primary">📷 Start Batch Scan</button>
+          <button type="button" id="btnStopReceiveScan" class="ghost" disabled>⏹ Stop Camera</button>
+        </div>
         <div id="reader-receive" class="hidden"></div>
 
         <label>Parcel / Waybill ID</label>
@@ -355,6 +367,8 @@
     let html5QrCode = null;
     let activeScanMode = null;
     let isSubmitting = false;
+    let lastScannedCode = '';
+    let lastScannedAt = 0;
 
     function defaultState() {
       return {
@@ -394,6 +408,21 @@
       }
     }
 
+    function playScanBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 1046;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 90);
+      } catch {}
+    }
+
     function setSyncStatus(label, color = '#38bdf8') {
       const pill = document.getElementById('syncPill');
       pill.textContent = label;
@@ -406,7 +435,7 @@
       el.style.background = isError ? '#dc2626' : '#0284c7';
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function switchView(name) {
@@ -474,8 +503,9 @@
       document.getElementById('recParcelId').value = '';
       document.getElementById('recClaimantName').value = '';
       document.getElementById('recUnitNumber').value = '';
+      lastScannedCode = '';
       renderDraftBatch();
-      showToast('Parcel row added to batch');
+      showToast('Parcel row added — ready for next scan');
     }
 
     function removeDraftItem(idx) {
@@ -563,7 +593,6 @@
               setSyncStatus('Sheet Err', '#f87171');
             }
           } catch {
-            // Opaque/redirected response after Google processed request
             setSyncStatus('Sent', '#38bdf8');
           }
         })
@@ -606,7 +635,6 @@
       state.parcels.unshift(...newRecords);
       recalcLocalBatches();
 
-      // Clear draft & reset UI immediately so it never freezes
       draftItems = [];
       receivePhotoBase64 = '';
       isSubmitting = false;
@@ -692,7 +720,6 @@
       state.parcels[idx].dateClaimed = claimedAt;
       recalcLocalBatches();
 
-      // Clear photo & reset UI immediately so it never freezes
       releasePhotoBase64 = '';
       isSubmitting = false;
       btn.textContent = 'Confirm Claim';
@@ -876,19 +903,38 @@
       const containerId = mode === 'receive' ? 'reader-receive' : 'reader-release';
       const el = document.getElementById(containerId);
       el.classList.remove('hidden');
+
+      if (mode === 'receive') {
+        document.getElementById('scanStatusBadge').textContent = 'Batch Scan Active';
+        document.getElementById('scanStatusBadge').style.color = '#4ade80';
+        document.getElementById('btnStopReceiveScan').disabled = false;
+      }
+
       html5QrCode = new Html5Qrcode(containerId);
       html5QrCode.start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 140 } },
+        { fps: 12, qrbox: { width: 250, height: 140 } },
         decodedText => {
-          if (navigator.vibrate) navigator.vibrate(80);
+          const code = String(decodedText || '').trim();
+          const now = Date.now();
+          if (!code) return;
+          // Ignore accidental duplicate reads of the exact same code within 1.5 seconds
+          if (code === lastScannedCode && now - lastScannedAt < 1500) return;
+
+          lastScannedCode = code;
+          lastScannedAt = now;
+          playScanBeep();
+          if (navigator.vibrate) navigator.vibrate(70);
+
           if (activeScanMode === 'receive') {
-            document.getElementById('recParcelId').value = decodedText;
+            document.getElementById('recParcelId').value = code;
+            showToast(`Scanned ${code} — enter Claimant/Unit & tap + Add Parcel Row`);
+            // Keep scanner running for continuous batch scanning
           } else {
-            document.getElementById('relParcelId').value = decodedText;
+            document.getElementById('relParcelId').value = code;
             lookupParcelForRelease();
+            stopScanner();
           }
-          stopScanner();
         },
         () => {}
       ).catch(() => {
@@ -900,10 +946,16 @@
     function stopScanner() {
       document.getElementById('reader-receive').classList.add('hidden');
       document.getElementById('reader-release').classList.add('hidden');
+      document.getElementById('scanStatusBadge').textContent = 'Scanner Off';
+      document.getElementById('scanStatusBadge').style.color = '#94a3b8';
+      document.getElementById('btnStopReceiveScan').disabled = true;
+      activeScanMode = null;
+
       if (html5QrCode) {
-        html5QrCode.stop().catch(() => {}).finally(() => {
-          html5QrCode.clear().catch(() => {});
-          html5QrCode = null;
+        const inst = html5QrCode;
+        html5QrCode = null;
+        inst.stop().catch(() => {}).finally(() => {
+          inst.clear().catch(() => {});
         });
       }
     }
@@ -913,6 +965,7 @@
     document.getElementById('btnStartRelease').addEventListener('click', startReleaseFlow);
     document.getElementById('btnRefreshHome').addEventListener('click', pullFromSheet);
     document.getElementById('btnScanReceive').addEventListener('click', () => openScanner('receive'));
+    document.getElementById('btnStopReceiveScan').addEventListener('click', stopScanner);
     document.getElementById('btnAddRow').addEventListener('click', addParcelToDraftBatch);
     document.getElementById('recPhotoInput').addEventListener('change', e => handlePhoto(e, 'receive'));
     document.getElementById('btnCancelReceive').addEventListener('click', () => switchView('home'));
