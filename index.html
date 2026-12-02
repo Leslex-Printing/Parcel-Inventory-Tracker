@@ -1,167 +1,825 @@
-const SHEET_NAME = 'Parcels';
-const FOLDER_NAME = 'Parcel_Proof_Photos';
-
-const HEADERS = [
-  'Parcel ID',
-  'Batch ID',
-  'Batch Status',
-  'Parcel Status',
-  'Courier Name',
-  'Claimant Name',
-  'Unit Number',
-  'Fee',
-  'Payment Status',
-  'Date Received',
-  'Receive Photo URL',
-  'Date Claimed',
-  'Release Photo URL'
-];
-
-function doGet(e) {
-  try {
-    const sheet = getOrInitSheet();
-    const rows = sheet.getDataRange().getValues();
-    if (rows.length <= 1) {
-      return jsonResponse({ ok: true, parcels: [] });
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Batch Parcel Ledger</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
     }
-    const headers = rows[0];
-    const parcels = rows.slice(1).map(r => {
-      const obj = {};
-      headers.forEach((h, i) => obj[h] = r[i]);
-      return obj;
-    });
-    return jsonResponse({ ok: true, parcels });
-  } catch (err) {
-    return jsonResponse({ ok: false, error: err.message });
-  }
-}
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      padding: 16px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    h1 { font-size: 1.1rem; margin: 0; }
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .container { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--card-2);
+    }
+    button.primary { background: #0284c7; }
+    button.success { background: #16a34a; }
+    button.warn { background: #d97706; }
+    button.danger { background: #dc2626; }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; margin: 0 0 10px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .parcel-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-storage { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .b-partial { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .b-claimed, .b-completed { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .b-pending { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+    #reader { width: 100%; border-radius: 12px; overflow: hidden; margin-top: 8px; }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0b1120;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px;
+      z-index: 30;
+    }
+    .nav button { background: transparent; padding: 8px; font-size: 0.85rem; color: var(--muted); }
+    .nav button.active { color: var(--accent); background: var(--card); }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .filter-row { display: flex; gap: 8px; margin: 10px 0; overflow-x: auto; }
+    .filter-row button { padding: 8px 12px; font-size: 0.8rem; }
+    .filter-row button.active { background: #0284c7; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Batch Parcel Ledger</h1>
+    <span id="queuePill" class="pill">Queue: 0</span>
+  </header>
 
-function doPost(e) {
-  try {
-    const payload = JSON.parse(e.postData.contents);
-    const sheet = getOrInitSheet();
+  <div id="toast" class="toast hidden"></div>
 
-    if (payload.action === 'receiveBatch') {
-      const items = payload.items || [];
-      const receivePhotoUrl = payload.receivePhotoBase64
-        ? saveBase64Image(payload.receivePhotoBase64, `${payload.batchId}_IN.jpg`)
-        : '';
+  <main class="container">
+    <!-- HOME / DASHBOARD -->
+    <section id="view-home">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Floating Stock</div>
+          <div id="statStored" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Claimed Today</div>
+          <div id="statClaimedToday" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Fees Logged</div>
+          <div id="statFees" class="stat-val">₱0</div>
+        </div>
+      </div>
 
-      const newRows = items.map(item => [
-        item.parcelId,
-        payload.batchId,
-        'In Storage',
-        'In Storage',
-        payload.courierName || '',
-        item.claimantName || '',
-        item.unitNumber || '',
-        Number(item.fee || 0),
-        item.paymentStatus || 'Collect on pickup',
-        item.dateReceived || new Date().toISOString(),
-        receivePhotoUrl,
-        '',
-        ''
-      ]);
+      <div class="actions-grid">
+        <button class="primary" onclick="startReceiveFlow()">+ Receive Batch<br><span style="font-size:0.75rem;font-weight:400;">Courier Drop-Off</span></button>
+        <button class="success" onclick="startReleaseFlow()">✓ Release Parcel<br><span style="font-size:0.75rem;font-weight:400;">Claimant Pickup</span></button>
+      </div>
 
-      if (newRows.length > 0) {
-        sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, HEADERS.length).setValues(newRows);
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 class="card-title" style="margin:0;">Active Batches</h2>
+          <button class="ghost" style="padding:6px 10px;font-size:0.78rem;" onclick="flushQueue()">Sync Now</button>
+        </div>
+        <div id="homeBatchesList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- RECEIVE BATCH FLOW -->
+    <section id="view-receive" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 class="card-title" style="margin:0;">Courier Drop-Off Batch</h2>
+          <span id="activeBatchBadge" class="pill"></span>
+        </div>
+
+        <label>Courier Name</label>
+        <input id="courierName" type="text" placeholder="e.g., SPX / J&T / Rider Name" />
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+        <div class="card-title" style="font-size:0.92rem;">Add Parcel Row to Batch</div>
+
+        <button class="ghost" style="width:100%;margin-bottom:8px;" onclick="openScanner('receive')">📷 Scan Parcel Barcode</button>
+        <div id="reader-receive" class="hidden"></div>
+
+        <label>Parcel / Waybill ID</label>
+        <input id="recParcelId" type="text" placeholder="Scan or type tracking ID" />
+
+        <div class="row-2">
+          <div>
+            <label>Claimant Name</label>
+            <input id="recClaimantName" type="text" placeholder="Recipient name" />
+          </div>
+          <div>
+            <label>Unit Number</label>
+            <input id="recUnitNumber" type="text" placeholder="e.g., Unit 242 / 9A" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Fee</label>
+            <input id="recFee" type="number" step="0.01" />
+          </div>
+          <div>
+            <label>Payment Status</label>
+            <select id="recPayStatus">
+              <option value="Collect on pickup">Collect on pickup</option>
+              <option value="Paid on drop-off">Paid on drop-off</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="primary" style="width:100%;margin-top:12px;" onclick="addParcelToDraftBatch()">+ Add Parcel Row</button>
+
+        <div id="draftBatchList" style="margin-top:12px;"></div>
+
+        <label style="margin-top:14px;">Batch / Drop-Off Photo Proof (Required)</label>
+        <input id="recPhotoInput" type="file" accept="image/*" capture="environment" onchange="handlePhoto(event, 'receive')" />
+        <img id="recPhotoPreview" class="preview-img hidden" alt="Receive photo preview" />
+
+        <div class="row-2" style="margin-top:14px;">
+          <button class="ghost" onclick="switchView('home')">Cancel</button>
+          <button class="success" onclick="submitBatch()">Save & Sync Batch</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELEASE PARCEL FLOW -->
+    <section id="view-release" class="hidden">
+      <div class="card">
+        <h2 class="card-title">Claimant Pickup (Single Parcel)</h2>
+        <button class="ghost" style="width:100%;margin-bottom:8px;" onclick="openScanner('release')">📷 Scan Parcel Barcode</button>
+        <div id="reader-release" class="hidden"></div>
+
+        <label>Parcel / Waybill ID</label>
+        <div style="display:flex;gap:8px;">
+          <input id="relParcelId" type="text" placeholder="Scan or type Parcel ID" />
+          <button class="primary" onclick="lookupParcelForRelease()">Find</button>
+        </div>
+
+        <div id="releaseParcelDetails" class="hidden" style="margin-top:12px;background:var(--card-2);padding:12px;border-radius:10px;"></div>
+
+        <label style="margin-top:12px;">Release / Handover Photo Proof</label>
+        <input id="relPhotoInput" type="file" accept="image/*" capture="environment" onchange="handlePhoto(event, 'release')" />
+        <img id="relPhotoPreview" class="preview-img hidden" alt="Release photo preview" />
+
+        <div class="row-2" style="margin-top:14px;">
+          <button class="ghost" onclick="switchView('home')">Cancel</button>
+          <button id="confirmReleaseBtn" class="success" disabled onclick="confirmRelease()">Confirm Claim</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY TRACKER -->
+    <section id="view-inventory" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 class="card-title" style="margin:0;">Parcel & Batch Tracker</h2>
+          <button class="ghost" style="padding:6px 10px;font-size:0.78rem;" onclick="pullFromSheet()">Pull Sheet</button>
+        </div>
+        <input id="searchInput" type="text" placeholder="Search Parcel ID, Batch, Claimant, or Unit..." oninput="renderInventory()" style="margin-top:10px;" />
+        <div class="filter-row">
+          <button id="f-In Storage" class="active" onclick="setFilter('In Storage')">In Storage</button>
+          <button id="f-Claimed" onclick="setFilter('Claimed')">Claimed</button>
+          <button id="f-All" onclick="setFilter('All')">All</button>
+        </div>
+        <div id="inventoryList"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="hidden">
+      <div class="card">
+        <h2 class="card-title">Google Sheet & Business Settings</h2>
+        <label>Google Apps Script Web App URL</label>
+        <input id="cfgScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+
+        <div class="row-2">
+          <div>
+            <label>Default Fee per Parcel</label>
+            <input id="cfgDefaultFee" type="number" step="0.01" value="10" />
+          </div>
+          <div>
+            <label>Currency Symbol</label>
+            <input id="cfgCurrency" type="text" value="₱" />
+          </div>
+        </div>
+
+        <button class="primary" style="width:100%;margin-top:14px;" onclick="saveSettings()">Save Settings</button>
+        <button class="ghost" style="width:100%;margin-top:8px;" onclick="exportJson()">Export Local Backup (JSON)</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button id="nav-home" class="active" onclick="switchView('home')">Home</button>
+    <button id="nav-inventory" onclick="switchView('inventory')">Inventory</button>
+    <button id="nav-settings" onclick="switchView('settings')">Settings</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'batch_parcel_ledger_v1';
+    let state = loadState();
+    let draftBatchId = '';
+    let draftItems = [];
+    let receivePhotoBase64 = '';
+    let releasePhotoBase64 = '';
+    let currentFilter = 'In Storage';
+    let html5QrCode = null;
+    let activeScanMode = null;
+
+    function defaultState() {
+      return {
+        settings: { scriptUrl: '', defaultFee: 10, currency: '₱' },
+        parcels: [],
+        queue: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
       }
-      recalculateBatchStatuses(sheet);
-      return jsonResponse({ ok: true, receivePhotoUrl });
     }
 
-    if (payload.action === 'releaseParcel') {
-      const releasePhotoUrl = payload.releasePhotoBase64
-        ? saveBase64Image(payload.releasePhotoBase64, `${payload.parcelId}_OUT.jpg`)
-        : '';
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateQueuePill();
+    }
 
-      const data = sheet.getDataRange().getValues();
-      let updated = false;
-      for (let i = 1; i < data.length; i++) {
-        if (String(data[i][0]).trim() === String(payload.parcelId).trim()) {
-          sheet.getRange(i + 1, 4).setValue('Claimed'); // Parcel Status
-          sheet.getRange(i + 1, 12).setValue(payload.dateClaimed || new Date().toISOString()); // Date Claimed
-          if (releasePhotoUrl) {
-            sheet.getRange(i + 1, 13).setValue(releasePhotoUrl); // Release Photo URL
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.background = isError ? '#dc2626' : '#0284c7';
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function switchView(name) {
+      stopScanner();
+      ['home', 'receive', 'release', 'inventory', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
+      });
+      ['home', 'inventory', 'settings'].forEach(tab => {
+        const btn = document.getElementById(`nav-${tab}`);
+        if (btn) btn.classList.toggle('active', tab === name);
+      });
+      if (name === 'home') renderDashboard();
+      if (name === 'inventory') renderInventory();
+      if (name === 'settings') loadSettingsForm();
+    }
+
+    function generateBatchId() {
+      const now = new Date();
+      const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
+      const seq = String(Math.floor(100 + Math.random() * 900));
+      return `B-${ymd}-${seq}`;
+    }
+
+    function startReceiveFlow() {
+      draftBatchId = generateBatchId();
+      draftItems = [];
+      receivePhotoBase64 = '';
+      document.getElementById('activeBatchBadge').textContent = draftBatchId;
+      document.getElementById('courierName').value = '';
+      document.getElementById('recParcelId').value = '';
+      document.getElementById('recClaimantName').value = '';
+      document.getElementById('recUnitNumber').value = '';
+      document.getElementById('recFee').value = state.settings.defaultFee;
+      document.getElementById('recPhotoInput').value = '';
+      document.getElementById('recPhotoPreview').classList.add('hidden');
+      renderDraftBatch();
+      switchView('receive');
+    }
+
+    function addParcelToDraftBatch() {
+      const parcelId = document.getElementById('recParcelId').value.trim();
+      const claimantName = document.getElementById('recClaimantName').value.trim();
+      const unitNumber = document.getElementById('recUnitNumber').value.trim();
+      const fee = parseFloat(document.getElementById('recFee').value || state.settings.defaultFee);
+      const paymentStatus = document.getElementById('recPayStatus').value;
+
+      if (!parcelId) return showToast('Enter or scan a Parcel ID', true);
+      if (draftItems.some(i => i.parcelId === parcelId) || state.parcels.some(p => p.parcelId === parcelId && p.parcelStatus === 'In Storage')) {
+        return showToast('Duplicate active Parcel ID', true);
+      }
+
+      draftItems.push({
+        parcelId,
+        claimantName: claimantName || 'Unassigned',
+        unitNumber: unitNumber || '-',
+        fee,
+        paymentStatus,
+        dateReceived: new Date().toISOString()
+      });
+
+      document.getElementById('recParcelId').value = '';
+      document.getElementById('recClaimantName').value = '';
+      document.getElementById('recUnitNumber').value = '';
+      renderDraftBatch();
+      showToast('Parcel row added to batch');
+    }
+
+    function removeDraftItem(idx) {
+      draftItems.splice(idx, 1);
+      renderDraftBatch();
+    }
+
+    function renderDraftBatch() {
+      const el = document.getElementById('draftBatchList');
+      if (!draftItems.length) {
+        el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">No parcel rows added yet.</div>';
+        return;
+      }
+      el.innerHTML = draftItems.map((item, idx) => `
+        <div class="parcel-item">
+          <div>
+            <strong>${item.parcelId}</strong> — ${item.claimantName} (${item.unitNumber})<br>
+            <span style="font-size:0.75rem;color:var(--muted);">${state.settings.currency}${item.fee} · ${item.paymentStatus}</span>
+          </div>
+          <button class="danger" style="padding:6px 10px;font-size:0.75rem;" onclick="removeDraftItem(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function handlePhoto(event, mode) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1000;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.7);
+          if (mode === 'receive') {
+            receivePhotoBase64 = compressed;
+            const prev = document.getElementById('recPhotoPreview');
+            prev.src = compressed;
+            prev.classList.remove('hidden');
+          } else {
+            releasePhotoBase64 = compressed;
+            const prev = document.getElementById('relPhotoPreview');
+            prev.src = compressed;
+            prev.classList.remove('hidden');
           }
-          updated = true;
-          break;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitBatch() {
+      const courierName = document.getElementById('courierName').value.trim() || 'Courier';
+      if (!draftItems.length) return showToast('Add at least one parcel row', true);
+      if (!receivePhotoBase64) return showToast('Take a drop-off photo first', true);
+
+      const newRecords = draftItems.map(item => ({
+        parcelId: item.parcelId,
+        batchId: draftBatchId,
+        batchStatus: 'In Storage',
+        parcelStatus: 'In Storage',
+        courierName,
+        claimantName: item.claimantName,
+        unitNumber: item.unitNumber,
+        fee: item.fee,
+        paymentStatus: item.paymentStatus,
+        dateReceived: item.dateReceived,
+        receivePhotoUrl: '(Uploaded to Drive)',
+        dateClaimed: '',
+        releasePhotoUrl: ''
+      }));
+
+      state.parcels.unshift(...newRecords);
+      recalcLocalBatches();
+
+      const payload = {
+        action: 'receiveBatch',
+        batchId: draftBatchId,
+        courierName,
+        items: draftItems,
+        receivePhotoBase64
+      };
+      enqueueAndSync(payload);
+      showToast(`Batch ${draftBatchId} saved (${draftItems.length} parcels)`);
+      switchView('home');
+    }
+
+    function startReleaseFlow() {
+      releasePhotoBase64 = '';
+      document.getElementById('relParcelId').value = '';
+      document.getElementById('relPhotoInput').value = '';
+      document.getElementById('relPhotoPreview').classList.add('hidden');
+      document.getElementById('releaseParcelDetails').classList.add('hidden');
+      document.getElementById('confirmReleaseBtn').disabled = true;
+      switchView('release');
+    }
+
+    function lookupParcelForRelease() {
+      const pid = document.getElementById('relParcelId').value.trim();
+      const box = document.getElementById('releaseParcelDetails');
+      const btn = document.getElementById('confirmReleaseBtn');
+      const found = state.parcels.find(p => p.parcelId === pid);
+
+      box.classList.remove('hidden');
+      if (!found) {
+        box.innerHTML = `<span style="color:#f87171;">Parcel <strong>${pid}</strong> not found.</span>`;
+        btn.disabled = true;
+        return;
+      }
+      if (found.parcelStatus === 'Claimed') {
+        box.innerHTML = `<span style="color:#fbbf24;">Already claimed on ${new Date(found.dateClaimed).toLocaleString()}.</span>`;
+        btn.disabled = true;
+        return;
+      }
+
+      box.innerHTML = `
+        <div><strong>Parcel ID:</strong> ${found.parcelId}</div>
+        <div><strong>Batch:</strong> ${found.batchId} (${found.courierName})</div>
+        <div><strong>Claimant / Unit:</strong> ${found.claimantName} · ${found.unitNumber}</div>
+        <div><strong>Fee:</strong> ${state.settings.currency}${found.fee} (${found.paymentStatus})</div>
+      `;
+      btn.disabled = false;
+    }
+
+    function confirmRelease() {
+      const pid = document.getElementById('relParcelId').value.trim();
+      if (!releasePhotoBase64) return showToast('Take a release photo first', true);
+
+      const idx = state.parcels.findIndex(p => p.parcelId === pid && p.parcelStatus === 'In Storage');
+      if (idx === -1) return showToast('Active parcel not found', true);
+
+      const claimedAt = new Date().toISOString();
+      state.parcels[idx].parcelStatus = 'Claimed';
+      state.parcels[idx].dateClaimed = claimedAt;
+      state.parcels[idx].releasePhotoUrl = '(Uploaded to Drive)';
+      recalcLocalBatches();
+
+      enqueueAndSync({
+        action: 'releaseParcel',
+        parcelId: pid,
+        dateClaimed: claimedAt,
+        releasePhotoBase64
+      });
+
+      showToast(`Parcel ${pid} marked as Claimed`);
+      switchView('home');
+    }
+
+    function recalcLocalBatches() {
+      const groups = {};
+      state.parcels.forEach(p => {
+        if (!groups[p.batchId]) groups[p.batchId] = { total: 0, claimed: 0 };
+        groups[p.batchId].total += 1;
+        if (p.parcelStatus === 'Claimed') groups[p.batchId].claimed += 1;
+      });
+      state.parcels.forEach(p => {
+        const g = groups[p.batchId];
+        if (!g) return;
+        if (g.claimed === g.total) p.batchStatus = 'Completed';
+        else if (g.claimed > 0) p.batchStatus = 'Partially Claimed';
+        else p.batchStatus = 'In Storage';
+      });
+      saveState();
+    }
+
+    function enqueueAndSync(payload) {
+      state.queue.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), payload });
+      saveState();
+      flushQueue();
+    }
+
+    async function flushQueue() {
+      const url = state.settings.scriptUrl.trim();
+      if (!url || !state.queue.length) {
+        updateQueuePill();
+        return;
+      }
+      const remaining = [];
+      for (const job of state.queue) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(job.payload)
+          });
+          const data = await res.json();
+          if (!data.ok) remaining.push(job);
+        } catch {
+          remaining.push(job);
         }
       }
+      state.queue = remaining;
+      saveState();
+    }
 
-      if (!updated) {
-        return jsonResponse({ ok: false, error: 'Parcel ID not found in sheet' });
+    async function pullFromSheet() {
+      const url = state.settings.scriptUrl.trim();
+      if (!url) return showToast('Set Google Apps Script URL first', true);
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.parcels)) {
+          state.parcels = data.parcels.map(r => ({
+            parcelId: String(r['Parcel ID'] || ''),
+            batchId: String(r['Batch ID'] || ''),
+            batchStatus: String(r['Batch Status'] || 'In Storage'),
+            parcelStatus: String(r['Parcel Status'] || 'In Storage'),
+            courierName: String(r['Courier Name'] || ''),
+            claimantName: String(r['Claimant Name'] || ''),
+            unitNumber: String(r['Unit Number'] || ''),
+            fee: Number(r['Fee'] || 0),
+            paymentStatus: String(r['Payment Status'] || ''),
+            dateReceived: String(r['Date Received'] || ''),
+            receivePhotoUrl: String(r['Receive Photo URL'] || ''),
+            dateClaimed: String(r['Date Claimed'] || ''),
+            releasePhotoUrl: String(r['Release Photo URL'] || '')
+          }));
+          saveState();
+          renderInventory();
+          renderDashboard();
+          showToast('Synced latest rows from Google Sheet');
+        }
+      } catch {
+        showToast('Failed to pull from Google Sheet', true);
       }
-
-      recalculateBatchStatuses(sheet);
-      return jsonResponse({ ok: true, releasePhotoUrl });
     }
 
-    return jsonResponse({ ok: false, error: 'Unknown action' });
-  } catch (err) {
-    return jsonResponse({ ok: false, error: err.message });
-  }
-}
-
-function recalculateBatchStatuses(sheet) {
-  const data = sheet.getDataRange().getValues();
-  if (data.length <= 1) return;
-
-  const batchCounts = {};
-  for (let i = 1; i < data.length; i++) {
-    const batchId = data[i][1];
-    const pStatus = data[i][3];
-    if (!batchId) continue;
-    if (!batchCounts[batchId]) batchCounts[batchId] = { total: 0, claimed: 0 };
-    batchCounts[batchId].total += 1;
-    if (pStatus === 'Claimed') batchCounts[batchId].claimed += 1;
-  }
-
-  for (let i = 1; i < data.length; i++) {
-    const batchId = data[i][1];
-    if (!batchId || !batchCounts[batchId]) continue;
-    const { total, claimed } = batchCounts[batchId];
-    let bStatus = 'In Storage';
-    if (claimed === total && total > 0) {
-      bStatus = 'Completed';
-    } else if (claimed > 0) {
-      bStatus = 'Partially Claimed';
+    function updateQueuePill() {
+      const pill = document.getElementById('queuePill');
+      pill.textContent = state.queue.length ? `Pending Sync: ${state.queue.length}` : 'Synced';
+      pill.style.color = state.queue.length ? '#fbbf24' : '#4ade80';
     }
-    sheet.getRange(i + 1, 3).setValue(bStatus);
-  }
-}
 
-function saveBase64Image(base64Data, filename) {
-  const folder = getOrCreateFolder(FOLDER_NAME);
-  const cleanBase64 = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
-  const bytes = Utilities.base64Decode(cleanBase64);
-  const blob = Utilities.newBlob(bytes, 'image/jpeg', filename);
-  const file = folder.createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return file.getUrl();
-}
+    function renderDashboard() {
+      const cur = state.settings.currency;
+      const stored = state.parcels.filter(p => p.parcelStatus === 'In Storage');
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const claimedToday = state.parcels.filter(p => p.parcelStatus === 'Claimed' && (p.dateClaimed || '').startsWith(todayStr));
+      const fees = state.parcels.reduce((sum, p) => sum + (Number(p.fee) || 0), 0);
 
-function getOrCreateFolder(name) {
-  const folders = DriveApp.getFoldersByName(name);
-  if (folders.hasNext()) return folders.next();
-  return DriveApp.createFolder(name);
-}
+      document.getElementById('statStored').textContent = stored.length;
+      document.getElementById('statClaimedToday').textContent = claimedToday.length;
+      document.getElementById('statFees').textContent = `${cur}${fees}`;
 
-function getOrInitSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-  }
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    sheet.setFrozenRows(1);
-  }
-  return sheet;
-}
+      const batchMap = {};
+      state.parcels.forEach(p => {
+        if (!batchMap[p.batchId]) {
+          batchMap[p.batchId] = { batchId: p.batchId, courier: p.courierName, status: p.batchStatus, total: 0, claimed: 0 };
+        }
+        batchMap[p.batchId].total += 1;
+        if (p.parcelStatus === 'Claimed') batchMap[p.batchId].claimed += 1;
+      });
 
-function jsonResponse(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+      const activeBatches = Object.values(batchMap).filter(b => b.status !== 'Completed');
+      const listEl = document.getElementById('homeBatchesList');
+      if (!activeBatches.length) {
+        listEl.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">No open batches right now.</div>';
+        return;
+      }
+      listEl.innerHTML = activeBatches.map(b => `
+        <div class="parcel-item">
+          <div>
+            <strong>${b.batchId}</strong> · ${b.courier}<br>
+            <span style="font-size:0.78rem;color:var(--muted);">Claimed: ${b.claimed} / ${b.total} parcels</span>
+          </div>
+          <span class="badge ${b.status === 'Partially Claimed' ? 'b-partial' : 'b-storage'}">${b.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['In Storage', 'Claimed', 'All'].forEach(key => {
+        document.getElementById(`f-${key}`).classList.toggle('active', key === f);
+      });
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filtered = state.parcels.filter(p => {
+        const matchStatus = currentFilter === 'All' || p.parcelStatus === currentFilter;
+        const hay = `${p.parcelId} ${p.batchId} ${p.claimantName} ${p.unitNumber} ${p.courierName}`.toLowerCase();
+        return matchStatus && hay.includes(q);
+      });
+
+      const el = document.getElementById('inventoryList');
+      if (!filtered.length) {
+        el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;margin-top:10px;">No matching parcels.</div>';
+        return;
+      }
+      el.innerHTML = filtered.map(p => `
+        <div class="parcel-item">
+          <div>
+            <strong>${p.parcelId}</strong> <span style="font-size:0.75rem;color:var(--muted);">(${p.batchId})</span><br>
+            <span style="font-size:0.82rem;">${p.claimantName} · Unit ${p.unitNumber}</span><br>
+            <span style="font-size:0.74rem;color:var(--muted);">Courier: ${p.courierName} · ${state.settings.currency}${p.fee}</span>
+          </div>
+          <span class="badge ${p.parcelStatus === 'Claimed' ? 'b-claimed' : 'b-storage'}">${p.parcelStatus}</span>
+        </div>
+      `).join('');
+    }
+
+    function loadSettingsForm() {
+      document.getElementById('cfgScriptUrl').value = state.settings.scriptUrl || '';
+      document.getElementById('cfgDefaultFee').value = state.settings.defaultFee ?? 10;
+      document.getElementById('cfgCurrency').value = state.settings.currency || '₱';
+    }
+
+    function saveSettings() {
+      state.settings.scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
+      state.settings.defaultFee = parseFloat(document.getElementById('cfgDefaultFee').value || 10);
+      state.settings.currency = document.getElementById('cfgCurrency').value.trim() || '₱';
+      saveState();
+      flushQueue();
+      showToast('Settings saved');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `parcel-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function openScanner(mode) {
+      stopScanner();
+      activeScanMode = mode;
+      const containerId = mode === 'receive' ? 'reader-receive' : 'reader-release';
+      const el = document.getElementById(containerId);
+      el.classList.remove('hidden');
+      html5QrCode = new Html5Qrcode(containerId);
+      html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 240, height: 140 } },
+        decodedText => {
+          if (navigator.vibrate) navigator.vibrate(80);
+          if (activeScanMode === 'receive') {
+            document.getElementById('recParcelId').value = decodedText;
+          } else {
+            document.getElementById('relParcelId').value = decodedText;
+            lookupParcelForRelease();
+          }
+          stopScanner();
+        },
+        () => {}
+      ).catch(() => {
+        showToast('Camera unavailable; type Parcel ID manually', true);
+        stopScanner();
+      });
+    }
+
+    function stopScanner() {
+      document.getElementById('reader-receive').classList.add('hidden');
+      document.getElementById('reader-release').classList.add('hidden');
+      if (html5QrCode) {
+        html5QrCode.stop().catch(() => {}).finally(() => {
+          html5QrCode.clear().catch(() => {});
+          html5QrCode = null;
+        });
+      }
+    }
+
+    renderDashboard();
+    updateQueuePill();
+  </script>
+</body>
+</html>
