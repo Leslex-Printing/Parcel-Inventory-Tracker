@@ -5,21 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Unit & Batch Parcel Ledger</title>
+  <meta name="theme-color" content="#7c4724" />
+  <title>Unit & Shelf Parcel Ledger</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+      --bg: #f3ece1;
+      --surface: #e8dccb;
+      --card: #faf6f0;
+      --card-2: #efe5d6;
+      --input-bg: #fffdf9;
+      --text: #2b1b12;
+      --muted: #6e5849;
+      --accent: #7c4724;
+      --accent-dark: #5c3217;
+      --shelf: #9a5b13;
+      --success: #2f6f44;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --border: #d4c3ab;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -27,11 +31,11 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 86px;
     }
     header {
-      padding: 16px;
-      background: #0b1120;
+      padding: 15px 16px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -40,75 +44,126 @@
       top: 0;
       z-index: 20;
     }
-    h1 { font-size: 1.08rem; margin: 0; }
+    h1 { font-size: 1.08rem; margin: 0; color: var(--accent-dark); }
     .pill {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 4px 10px;
       border-radius: 999px;
-      background: var(--card-2);
+      background: var(--card);
       color: var(--accent);
       border: 1px solid var(--border);
+      font-weight: 600;
       white-space: nowrap;
     }
     .container { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .home-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .home-btn {
+      width: 100%;
+      text-align: left;
+      padding: 18px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      box-shadow: 0 2px 6px rgba(43, 27, 18, 0.08);
+    }
+    .home-btn span {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
       margin-bottom: 14px;
     }
     .stat-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      padding: 12px;
     }
-    .stat-label { font-size: 0.68rem; color: var(--muted); }
-    .stat-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
-    .actions-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .stat-val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; color: var(--accent-dark); }
     button {
       font-family: inherit;
       border: none;
       border-radius: 12px;
-      padding: 14px 14px;
+      padding: 13px 15px;
       font-size: 0.94rem;
       font-weight: 600;
       cursor: pointer;
-      color: var(--text);
-      background: var(--card-2);
+      color: #fffdf9;
+      background: var(--accent);
     }
-    button.primary { background: #0284c7; }
-    button.success { background: #16a34a; }
-    button.warn { background: #b45309; }
-    button.danger { background: #dc2626; }
-    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    button.primary { background: var(--accent); color: #fffdf9; }
+    button.success { background: var(--success); color: #fffdf9; }
+    button.warn { background: var(--warn); color: #fffdf9; }
+    button.danger { background: var(--danger); color: #fffdf9; }
+    button.ghost {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 15px;
       margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(43, 27, 18, 0.05);
     }
-    .card-title { font-size: 1rem; font-weight: 700; margin: 0 0 10px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    .card-title { font-size: 1rem; font-weight: 700; margin: 0 0 10px; color: var(--accent-dark); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 11px 0 4px; font-weight: 600; }
     input, select {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 12px 13px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: #0b1120;
+      background: var(--input-bg);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.98rem;
+    }
+    input.large-unit-input {
+      padding: 15px 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      width: 100%;
+    }
+    input.large-search {
+      padding: 15px 14px;
+      font-size: 1.02rem;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    .unit-row-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .unit-row-wrap input { flex: 1; }
+    .big-clear-btn {
+      padding: 0 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 11px;
+      white-space: nowrap;
+    }
+    .big-add-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 16px;
+      font-size: 1.02rem;
+      border-radius: 13px;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .inline-input-btn { display: flex; gap: 6px; align-items: center; }
-    .inline-input-btn button { padding: 11px 12px; font-size: 0.8rem; white-space: nowrap; }
     .toggle-chip {
       display: inline-flex;
       align-items: center;
@@ -116,51 +171,70 @@
       font-size: 0.78rem;
       color: var(--muted);
       margin-top: 8px;
+      margin-right: 14px;
       cursor: pointer;
     }
-    .toggle-chip input { width: 16px; height: 16px; margin: 0; accent-color: #0284c7; }
+    .toggle-chip input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
     .parcel-item {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
-      margin-top: 8px;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 9px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
     }
-    /* Redesigned Inventory Card Hierarchy */
-    .inv-unit-hero {
-      font-size: 1.28rem;
-      font-weight: 800;
-      color: #f8fafc;
-      letter-spacing: 0.01em;
-      line-height: 1.2;
+    .inv-top-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .inv-tracking-subtle {
-      font-size: 0.71rem;
-      color: #64748b;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      margin-left: 6px;
+    .inv-unit-hero {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      line-height: 1.15;
+    }
+    .inv-shelf-prominent {
+      display: inline-block;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #fffdf9;
+      background: var(--shelf);
+      padding: 3px 10px;
+      border-radius: 8px;
+      margin-top: 5px;
+    }
+    .inv-date-prominent {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 6px;
     }
     .inv-recipient {
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      color: #e2e8f0;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .inv-courier-small {
+      font-size: 0.72rem;
+      color: var(--muted);
       margin-top: 3px;
     }
-    .inv-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-      line-height: 1.4;
+    .inv-tracking-subtle {
+      font-size: 0.7rem;
+      color: #8b7565;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .check-row {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 11px 12px;
       margin-top: 8px;
       display: flex;
       align-items: center;
@@ -168,21 +242,21 @@
       cursor: pointer;
     }
     .check-row.checked {
-      border-color: #22c55e;
-      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--success);
+      background: rgba(47, 111, 68, 0.14);
     }
     .check-row input[type="checkbox"] {
       width: 22px;
       height: 22px;
-      accent-color: #22c55e;
+      accent-color: var(--success);
       margin: 0;
       flex-shrink: 0;
     }
     .unit-group-box {
-      border: 1px solid #0284c7;
-      background: rgba(2, 132, 199, 0.08);
-      border-radius: 12px;
-      padding: 10px;
+      border: 1px solid var(--accent);
+      background: rgba(124, 71, 36, 0.06);
+      border-radius: 14px;
+      padding: 11px;
       margin-top: 10px;
     }
     .unit-group-header {
@@ -191,21 +265,27 @@
       align-items: center;
       margin-bottom: 4px;
     }
+    .shelf-highlight-box {
+      background: var(--card-2);
+      border: 1px solid var(--shelf);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
     .badge {
       font-size: 0.72rem;
       padding: 3px 8px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
     }
-    .b-storage { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .b-partial { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
-    .b-claimed, .b-completed { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .b-multi { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
-    .b-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .b-storage { background: rgba(180, 83, 9, 0.16); color: #9a3412; }
+    .b-partial { background: rgba(124, 71, 36, 0.18); color: var(--accent-dark); }
+    .b-claimed, .b-completed { background: rgba(47, 111, 68, 0.18); color: var(--success); }
+    .b-multi { background: rgba(124, 71, 36, 0.16); color: var(--accent-dark); }
     .fee-banner {
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid #16a34a;
+      background: rgba(47, 111, 68, 0.14);
+      border: 1px solid var(--success);
       border-radius: 12px;
       padding: 12px;
       margin-top: 12px;
@@ -214,12 +294,12 @@
       align-items: center;
     }
     .alert-banner {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid #d97706;
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.83rem;
+      background: rgba(180, 83, 9, 0.14);
+      border: 1px solid var(--warn);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
       margin-top: 10px;
     }
     .preview-img {
@@ -241,23 +321,32 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #0b1120;
+      background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 4px;
       z-index: 30;
     }
-    .nav button { background: transparent; padding: 8px 4px; font-size: 0.8rem; color: var(--muted); }
-    .nav button.active { color: var(--accent); background: var(--card); }
+    .nav button {
+      background: transparent;
+      padding: 8px 2px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-radius: 10px;
+    }
+    .nav button.active {
+      color: #fffdf9;
+      background: var(--accent);
+    }
     .hidden { display: none !important; }
     .toast {
       position: fixed;
       top: 66px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0284c7;
-      color: #fff;
+      background: var(--accent-dark);
+      color: #fffdf9;
       padding: 10px 16px;
       border-radius: 10px;
       font-size: 0.85rem;
@@ -265,15 +354,15 @@
       z-index: 50;
       max-width: 92%;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 24px rgba(43, 27, 18, 0.35);
     }
     .filter-row { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
-    .filter-row button { padding: 7px 11px; font-size: 0.78rem; }
-    .filter-row button.active { background: #0284c7; color: #fff; }
+    .filter-row button { padding: 8px 11px; font-size: 0.78rem; }
+    .filter-row button.active { background: var(--accent-dark); color: #fffdf9; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.72);
+      background: rgba(43, 27, 18, 0.65);
       z-index: 60;
       display: flex;
       align-items: center;
@@ -283,27 +372,50 @@
     .modal-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px;
       width: 100%;
       max-width: 480px;
       max-height: 85vh;
       overflow-y: auto;
     }
-    a.drive-link { color: var(--accent); text-decoration: underline; word-break: break-all; }
+    a.drive-link { color: var(--accent-dark); text-decoration: underline; word-break: break-all; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Unit & Batch Ledger</h1>
+    <h1>Unit & Shelf Ledger</h1>
     <span id="syncPill" class="pill">Ready</span>
   </header>
 
   <div id="toast" class="toast hidden"></div>
 
   <main class="container">
-    <!-- HOME / DASHBOARD -->
+    <!-- HOME: MAIN ACTION BUTTONS ONLY -->
     <section id="view-home">
+      <div id="draftRecoveryBanner" class="alert-banner hidden" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <span>Unsaved batch draft (<strong id="draftRecoveryCount">0</strong> parcels).</span>
+        <button type="button" id="btnResumeDraft" class="primary" style="padding:7px 12px;font-size:0.8rem;">Resume</button>
+      </div>
+
+      <div class="home-actions">
+        <button type="button" id="btnStartReceive" class="primary home-btn">
+          + Receive Batch
+          <span>Record courier drop-off, unit, and shelf rack ID</span>
+        </button>
+        <button type="button" id="btnStartRelease" class="success home-btn">
+          ✓ Unit Release
+          <span>Look up unit shelf location, select parcels, and release</span>
+        </button>
+        <button type="button" id="btnStartAuditHome" class="warn home-btn">
+          📋 End-of-Day Shelf Audit
+          <span>Scan shelves to verify stock, add unlisted, or release unscanned</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- OVERVIEW / STATS TAB -->
+    <section id="view-stats" class="hidden">
       <div class="stats">
         <div class="stat-card">
           <div class="stat-label">Parcels Stored</div>
@@ -323,22 +435,10 @@
         </div>
       </div>
 
-      <div class="actions-grid">
-        <button type="button" id="btnStartReceive" class="primary">+ Receive Batch<br><span style="font-size:0.75rem;font-weight:400;">Courier Drop-Off</span></button>
-        <button type="button" id="btnStartRelease" class="success">✓ Unit Release<br><span style="font-size:0.75rem;font-weight:400;">Scan or Pick Unit</span></button>
-      </div>
-
-      <button type="button" id="btnStartAuditHome" class="warn" style="width:100%;margin-bottom:14px;">📋 End-of-Day Shelf Audit (Stocktake)<br><span style="font-size:0.75rem;font-weight:400;">Scan physical shelves to catch off-record handoffs</span></button>
-
-      <div id="draftRecoveryBanner" class="alert-banner hidden" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <span>Unsaved batch draft in progress (<strong id="draftRecoveryCount">0</strong> parcels).</span>
-        <button type="button" id="btnResumeDraft" class="primary" style="padding:6px 10px;font-size:0.78rem;">Resume</button>
-      </div>
-
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h2 class="card-title" style="margin:0;">Units With Multiple Parcels (2+)</h2>
-          <button type="button" id="btnRefreshHome" class="ghost" style="padding:6px 10px;font-size:0.78rem;">Refresh Sheet</button>
+          <button type="button" id="btnRefreshStats" class="ghost" style="padding:6px 10px;font-size:0.78rem;">Refresh Sheet</button>
         </div>
         <div id="multiUnitsList" style="margin-top:8px;"></div>
       </div>
@@ -360,27 +460,42 @@
         <label>Courier Name</label>
         <input id="courierName" type="text" placeholder="e.g., SPX / J&T / Flash / Rider" />
 
+        <label style="margin-top:14px;">Batch Drop-Off Photo Proof (Take Before Sorting)</label>
+        <input id="recPhotoInput" type="file" accept="image/*" capture="environment" />
+        <img id="recPhotoPreview" class="preview-img hidden" alt="Receive photo preview" />
+
         <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div class="card-title" style="font-size:0.92rem;margin:0;">Add Parcel Row to Batch</div>
-          <span id="scanStatusBadge" class="pill" style="color:var(--muted);">Scanner Off</span>
+          <div class="card-title" style="font-size:0.94rem;margin:0;">Add Parcel Row to Batch</div>
+          <span id="scanStatusBadge" class="pill">Scanner Off</span>
         </div>
 
-        <div class="row-2" style="margin-top:8px;">
-          <button type="button" id="btnScanReceive" class="primary">📷 Start Batch Scan</button>
+        <div class="filter-row" style="margin:8px 0 6px;">
+          <button type="button" id="targetParcelScan" class="active">Scan Target: Parcel ID</button>
+          <button type="button" id="targetShelfScan">Scan Target: Shelf ID</button>
+        </div>
+
+        <div class="row-2">
+          <button type="button" id="btnScanReceive" class="primary">📷 Start Camera Scan</button>
           <button type="button" id="btnStopReceiveScan" class="ghost" disabled>⏹ Stop Camera</button>
         </div>
         <div id="reader-receive" class="hidden"></div>
 
         <label>Parcel / Waybill ID</label>
-        <input id="recParcelId" type="text" placeholder="Scan or type tracking ID" />
+        <input id="recParcelId" type="text" placeholder="Scan or type parcel tracking ID" />
+
+        <label>Unit Number (Numeric Keypad First)</label>
+        <div class="unit-row-wrap">
+          <input id="recUnitNumber" class="large-unit-input" type="text" inputmode="numeric" placeholder="Enter unit number (e.g., 242, 1005, 9A)" />
+          <button type="button" id="btnClearUnit" class="danger big-clear-btn">Clear</button>
+        </div>
 
         <div class="row-2">
           <div>
-            <label>Unit Number (Stays Filled)</label>
-            <div class="inline-input-btn">
-              <input id="recUnitNumber" type="text" placeholder="e.g., 242 or 9A" />
-              <button type="button" id="btnClearUnit" class="ghost" title="Clear Unit">Clear</button>
+            <label>Shelf ID / Rack Level</label>
+            <div class="unit-row-wrap">
+              <input id="recShelfId" type="text" placeholder="e.g., S1-A, Rack 2" />
+              <button type="button" id="btnClearShelf" class="ghost" style="padding:0 10px;font-size:0.8rem;">✕</button>
             </div>
           </div>
           <div>
@@ -389,20 +504,22 @@
           </div>
         </div>
 
-        <label class="toggle-chip">
-          <input type="checkbox" id="chkKeepRecipient" />
-          Keep Recipient Name for next parcel too
-        </label>
+        <div>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkKeepShelf" checked />
+            Keep Shelf ID
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkKeepRecipient" />
+            Keep Recipient Name
+          </label>
+        </div>
 
-        <button type="button" id="btnAddRow" class="primary" style="width:100%;margin-top:12px;">+ Add Parcel Row</button>
+        <button type="button" id="btnAddRow" class="primary big-add-btn">+ Add Parcel Row to Batch</button>
 
         <div id="draftBatchList" style="margin-top:12px;"></div>
 
-        <label style="margin-top:14px;">Batch Drop-Off Photo Proof (Required)</label>
-        <input id="recPhotoInput" type="file" accept="image/*" capture="environment" />
-        <img id="recPhotoPreview" class="preview-img hidden" alt="Receive photo preview" />
-
-        <div class="row-2" style="margin-top:14px;">
+        <div class="row-2" style="margin-top:16px;">
           <button type="button" id="btnCancelReceive" class="ghost">Discard & Exit</button>
           <button type="button" id="submitBatchBtn" class="success">Save & Sync Batch</button>
         </div>
@@ -413,7 +530,7 @@
     <section id="view-release" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2 class="card-title" style="margin:0;">Unit Parcel Release</h2>
+          <h2 class="card-title" style="margin:0;">Unit Release & Shelf Inquiry</h2>
           <span id="releaseGroupBadge" class="pill"></span>
         </div>
 
@@ -423,29 +540,30 @@
         </div>
         <div id="reader-release" class="hidden"></div>
 
-        <label>Find by Unit Number or Parcel ID</label>
-        <div style="display:flex;gap:8px;">
-          <input id="relLookupInput" type="text" list="activeUnitsDatalist" placeholder="Enter Unit (e.g. 242) or Parcel ID" />
-          <datalist id="activeUnitsDatalist"></datalist>
-          <button type="button" id="btnFindUnitOrParcel" class="primary">Load</button>
+        <label>Enter Unit Number (Numeric Keypad) or Parcel ID</label>
+        <div class="unit-row-wrap">
+          <input id="relLookupInput" class="large-unit-input" type="text" inputmode="numeric" list="activeUnitsDatalist" placeholder="Type unit number or parcel ID to check shelf & release..." />
+          <button type="button" id="btnFindUnitOrParcel" class="primary" style="padding:0 18px;">Check</button>
         </div>
+        <datalist id="activeUnitsDatalist"></datalist>
 
         <div id="unitReleaseBox" class="hidden" style="margin-top:12px;">
+          <div id="shelfLocationSummary" class="shelf-highlight-box"></div>
           <div id="unitSummaryBanner" class="alert-banner"></div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
             <span style="font-size:0.82rem;color:var(--muted);">Check parcels to release (or scan to check):</span>
-            <button type="button" id="btnSelectAllUnit" class="ghost" style="padding:4px 8px;font-size:0.75rem;">Select All</button>
+            <button type="button" id="btnSelectAllUnit" class="ghost" style="padding:5px 10px;font-size:0.76rem;">Select All</button>
           </div>
 
           <div id="unitChecklist"></div>
 
           <div class="fee-banner">
             <div>
-              <div style="font-size:0.78rem;color:#bbf7d0;">Tiered Release Fee (<span id="selectedCountLabel">0</span> parcel/s)</div>
-              <div style="font-size:0.72rem;color:#86efac;">1–3: ₱10 · 4–5: ₱20 · 6+: ₱20 + ₱10/extra</div>
+              <div style="font-size:0.78rem;color:var(--success);font-weight:700;">Tiered Release Fee (<span id="selectedCountLabel">0</span> parcel/s)</div>
+              <div style="font-size:0.72rem;color:var(--muted);">1–3: ₱10 · 4–5: ₱20 · 6+: ₱20 + ₱10/extra</div>
             </div>
-            <div id="calculatedFeeDisplay" style="font-size:1.35rem;font-weight:800;color:#4ade80;">₱0</div>
+            <div id="calculatedFeeDisplay" style="font-size:1.35rem;font-weight:800;color:var(--success);">₱0</div>
           </div>
 
           <label>Claimed By (Actual Claimant Name — Required)</label>
@@ -456,7 +574,7 @@
           <img id="relPhotoPreview" class="preview-img hidden" alt="Release photo preview" />
         </div>
 
-        <div class="row-2" style="margin-top:14px;">
+        <div class="row-2" style="margin-top:16px;">
           <button type="button" id="btnCancelRelease" class="ghost">Cancel</button>
           <button type="button" id="confirmReleaseBtn" class="success" disabled>Confirm Release</button>
         </div>
@@ -471,21 +589,21 @@
           <button type="button" id="btnResetAudit" class="ghost" style="padding:5px 10px;font-size:0.76rem;">Reset Audit</button>
         </div>
         <p style="font-size:0.82rem;color:var(--muted);margin:6px 0 10px;">
-          Scan every parcel currently sitting on your physical racks. Anything left unscanned at the end was likely handed off without scanning.
+          Scan parcels on your shelves to verify presence, catch unlisted items, and release unscanned parcels handed off without scanning.
         </p>
 
         <div class="stats" style="grid-template-columns: repeat(3, 1fr);">
           <div class="stat-card">
-            <div class="stat-label">Verified Present</div>
-            <div id="auditMatchedCount" class="stat-val" style="color:#4ade80;">0</div>
+            <div class="stat-label">Verified</div>
+            <div id="auditMatchedCount" class="stat-val" style="color:var(--success);">0</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Unlisted Scans</div>
-            <div id="auditUnlistedCount" class="stat-val" style="color:#38bdf8;">0</div>
+            <div class="stat-label">Unlisted</div>
+            <div id="auditUnlistedCount" class="stat-val" style="color:var(--accent);">0</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Unscanned (Missing)</div>
-            <div id="auditMissingCount" class="stat-val" style="color:#fbbf24;">0</div>
+            <div class="stat-label">Unscanned</div>
+            <div id="auditMissingCount" class="stat-val" style="color:var(--warn);">0</div>
           </div>
         </div>
 
@@ -495,34 +613,32 @@
         </div>
         <div id="reader-audit" class="hidden"></div>
 
-        <label>Or Type Parcel ID Manually</label>
-        <div style="display:flex;gap:8px;">
-          <input id="auditManualInput" type="text" placeholder="Scan or enter Parcel ID" />
+        <label>Or Enter Parcel ID Manually</label>
+        <div class="unit-row-wrap">
+          <input id="auditManualInput" type="text" placeholder="Scan or type Parcel ID" />
           <button type="button" id="btnAuditManualAdd" class="primary">Check</button>
         </div>
 
-        <!-- Bucket 2: Unlisted Scans -->
         <div id="auditUnlistedSection" class="hidden" style="margin-top:14px;">
-          <div class="card-title" style="font-size:0.92rem;color:#38bdf8;">Unlisted Scans (Not in Active Storage)</div>
+          <div class="card-title" style="font-size:0.92rem;color:var(--accent);margin:0;">Unlisted Scans (Not in Active Storage)</div>
           <div id="auditUnlistedList"></div>
         </div>
 
-        <!-- Bucket 3: Unscanned / Missing from Shelf -->
         <div style="margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div class="card-title" style="font-size:0.92rem;color:#fbbf24;margin:0;">Unscanned Parcels (Mark Claimed if Gone)</div>
+            <div class="card-title" style="font-size:0.92rem;color:var(--warn);margin:0;">Unscanned Parcels (Mark Claimed if Gone)</div>
             <button type="button" id="btnAuditSelectAllMissing" class="ghost" style="padding:4px 8px;font-size:0.74rem;">Select All</button>
           </div>
           <div id="auditMissingList"></div>
 
           <div id="auditReconcileBox" class="hidden" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
-            <label>Claimed By Label for Selected Missing Parcels</label>
+            <label>Claimed By Label for Selected Unscanned Parcels</label>
             <input id="auditClaimedByInput" type="text" value="Off-Record Handoff (Shelf Audit)" />
 
             <label>Total Fee Collected (Optional — ₱0 if uncollected)</label>
             <input id="auditFeeInput" type="number" step="0.01" value="0" />
 
-            <button type="button" id="btnReconcileMissing" class="success" style="width:100%;margin-top:12px;">Mark Selected as Claimed & Sync</button>
+            <button type="button" id="btnReconcileMissing" class="success big-add-btn">Mark Selected as Claimed & Sync</button>
           </div>
         </div>
       </div>
@@ -536,7 +652,7 @@
           <button type="button" id="btnPullSheet" class="ghost" style="padding:6px 10px;font-size:0.78rem;">Pull Sheet</button>
         </div>
 
-        <input id="searchInput" type="text" placeholder="Search Unit, Parcel ID, Recipient, Claimant, Batch..." style="margin-top:10px;" />
+        <input id="searchInput" class="large-search" type="text" placeholder="Search by Unit, Shelf ID, Recipient, Claimant, Courier, or Tracking..." />
 
         <div class="filter-row">
           <button type="button" id="f-In Storage" class="active">In Storage</button>
@@ -545,8 +661,9 @@
         </div>
 
         <div class="filter-row" style="margin-top:4px;">
-          <button type="button" id="sort-unit" class="active">Sort: Unit Groups (2+ First)</button>
-          <button type="button" id="sort-batch">Sort: Most Recent Batch</button>
+          <button type="button" id="sort-unit" class="active">Sort: Unit (2+ First)</button>
+          <button type="button" id="sort-shelf">Sort: Shelf ID</button>
+          <button type="button" id="sort-batch">Sort: Recent Batch</button>
         </div>
 
         <div id="inventoryList"></div>
@@ -564,9 +681,9 @@
         <input id="cfgCurrency" type="text" value="₱" />
 
         <div style="margin-top:12px;font-size:0.8rem;color:var(--muted);line-height:1.45;">
-          <strong>Tiered Fee Schedule:</strong><br>
-          • 1–3 parcels released together: ₱10 flat<br>
-          • 4–5 parcels released together: ₱20 flat<br>
+          <strong>Tiered Release Fee:</strong><br>
+          • 1–3 parcels: ₱10 flat<br>
+          • 4–5 parcels: ₱20 flat<br>
           • 6+ parcels: ₱20 + ₱10 per parcel beyond 5 (recorded on lead row)
         </div>
 
@@ -581,18 +698,20 @@
   <div id="quickAddModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h3 style="margin:0;font-size:1rem;">Add Unlisted Parcel to Storage</h3>
+        <h3 style="margin:0;font-size:1rem;color:var(--accent-dark);">Add Unlisted Parcel to Storage</h3>
         <button type="button" id="btnCloseQuickAdd" class="ghost" style="padding:4px 10px;">✕</button>
       </div>
       <label>Parcel / Tracking ID</label>
       <input id="qaParcelId" type="text" readonly />
       <label>Unit Number</label>
-      <input id="qaUnitNumber" type="text" placeholder="e.g., 242" />
+      <input id="qaUnitNumber" class="large-unit-input" type="text" inputmode="numeric" placeholder="e.g., 242" />
+      <label>Shelf ID</label>
+      <input id="qaShelfId" type="text" placeholder="e.g., S1-A" />
       <label>Recipient Name (On Label)</label>
       <input id="qaRecipientName" type="text" placeholder="Name on parcel" />
       <label>Courier Name</label>
       <input id="qaCourierName" type="text" placeholder="e.g., SPX / J&T / Audit Found" />
-      <button type="button" id="btnSaveQuickAdd" class="success" style="width:100%;margin-top:14px;">Save to Inventory & Sync</button>
+      <button type="button" id="btnSaveQuickAdd" class="success big-add-btn">Save to Inventory & Sync</button>
     </div>
   </div>
 
@@ -600,7 +719,7 @@
   <div id="detailModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h3 style="margin:0;font-size:1rem;">Parcel Record Details</h3>
+        <h3 style="margin:0;font-size:1rem;color:var(--accent-dark);">Parcel Record Details</h3>
         <button type="button" id="btnCloseModal" class="ghost" style="padding:4px 10px;">✕</button>
       </div>
       <div id="detailModalBody" style="font-size:0.86rem;line-height:1.55;"></div>
@@ -609,14 +728,15 @@
 
   <nav class="nav">
     <button type="button" id="nav-home" class="active">Home</button>
+    <button type="button" id="nav-stats">Stats</button>
     <button type="button" id="nav-audit">Audit</button>
     <button type="button" id="nav-inventory">Inventory</button>
     <button type="button" id="nav-settings">Settings</button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'unit_batch_parcel_ledger_v2';
-    const DRAFT_KEY = 'unit_batch_draft_v1';
+    const STORAGE_KEY = 'unit_shelf_parcel_ledger_v1';
+    const DRAFT_KEY = 'unit_shelf_draft_v1';
     let state = loadState();
     let draftBatchId = '';
     let draftItems = [];
@@ -626,13 +746,13 @@
     let activeUnitParcels = [];
     let selectedReleaseIds = new Set();
 
-    // Shelf audit state
     let auditScannedIds = new Set();
     let auditUnlistedIds = [];
     let auditMissingSelected = new Set();
 
     let currentFilter = 'In Storage';
     let currentSort = 'unit';
+    let receiveScanTarget = 'parcel';
     let html5QrCode = null;
     let activeScanMode = null;
     let isSubmitting = false;
@@ -650,7 +770,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return { ...defaultState(), ...JSON.parse(raw) };
-        const prev = localStorage.getItem('unit_batch_parcel_ledger_v1');
+        const prev = localStorage.getItem('unit_batch_parcel_ledger_v2');
         if (prev) return { ...defaultState(), ...JSON.parse(prev) };
         return defaultState();
       } catch {
@@ -660,8 +780,8 @@
 
     function saveState() {
       try {
-        if (state.parcels.length > 600) {
-          state.parcels = state.parcels.slice(0, 600);
+        if (state.parcels.length > 700) {
+          state.parcels = state.parcels.slice(0, 700);
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
@@ -726,11 +846,15 @@
         .toUpperCase();
     }
 
-    function formatShortDate(iso) {
+    function normalizeShelf(s) {
+      return String(s || '').trim().toUpperCase();
+    }
+
+    function formatProminentDate(iso) {
       if (!iso) return '-';
       const d = new Date(iso);
       if (isNaN(d.getTime())) return String(iso);
-      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' +
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' +
              d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
     }
 
@@ -757,7 +881,7 @@
       } catch {}
     }
 
-    function setSyncStatus(label, color = '#38bdf8') {
+    function setSyncStatus(label, color = '#7c4724') {
       const pill = document.getElementById('syncPill');
       pill.textContent = label;
       pill.style.color = color;
@@ -766,7 +890,7 @@
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      el.style.background = isError ? '#dc2626' : '#0284c7';
+      el.style.background = isError ? '#b91c1c' : '#5c3217';
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
@@ -774,14 +898,15 @@
 
     function switchView(name) {
       stopScanner();
-      ['home', 'receive', 'release', 'audit', 'inventory', 'settings'].forEach(v => {
+      ['home', 'stats', 'receive', 'release', 'audit', 'inventory', 'settings'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
       });
-      ['home', 'audit', 'inventory', 'settings'].forEach(tab => {
+      ['home', 'stats', 'audit', 'inventory', 'settings'].forEach(tab => {
         const btn = document.getElementById(`nav-${tab}`);
         if (btn) btn.classList.toggle('active', tab === name);
       });
-      if (name === 'home') renderDashboard();
+      if (name === 'home') renderHomeBanner();
+      if (name === 'stats') renderStatsTab();
       if (name === 'audit') renderAuditView();
       if (name === 'inventory') renderInventory();
       if (name === 'settings') loadSettingsForm();
@@ -794,11 +919,17 @@
       return `${prefix}-${ymd}-${seq}`;
     }
 
-    // ---------------- RECEIVE BATCH ----------------
+    function setReceiveScanTarget(target) {
+      receiveScanTarget = target;
+      document.getElementById('targetParcelScan').classList.toggle('active', target === 'parcel');
+      document.getElementById('targetShelfScan').classList.toggle('active', target === 'shelf');
+    }
+
     function startReceiveFlow(resumeDraft = null) {
       isSubmitting = false;
       receivePhotoBase64 = '';
       lastScannedCode = '';
+      setReceiveScanTarget('parcel');
 
       if (resumeDraft) {
         draftBatchId = resumeDraft.batchId || generateCode('B');
@@ -812,8 +943,9 @@
 
       document.getElementById('activeBatchBadge').textContent = draftBatchId;
       document.getElementById('recParcelId').value = '';
-      document.getElementById('recRecipientName').value = '';
       document.getElementById('recUnitNumber').value = '';
+      document.getElementById('recShelfId').value = '';
+      document.getElementById('recRecipientName').value = '';
       document.getElementById('recPhotoInput').value = '';
       document.getElementById('recPhotoPreview').classList.add('hidden');
       const btn = document.getElementById('submitBatchBtn');
@@ -825,34 +957,38 @@
 
     function addParcelToDraftBatch() {
       const parcelId = document.getElementById('recParcelId').value.trim();
+      const unitNumber = normalizeUnit(document.getElementById('recUnitNumber').value);
+      const shelfId = normalizeShelf(document.getElementById('recShelfId').value);
       const recipientName = document.getElementById('recRecipientName').value.trim();
-      const rawUnit = document.getElementById('recUnitNumber').value.trim();
-      const unitNumber = normalizeUnit(rawUnit);
+
+      const keepShelf = document.getElementById('chkKeepShelf').checked;
       const keepRecipient = document.getElementById('chkKeepRecipient').checked;
 
       if (!parcelId) return showToast('Scan or enter a Parcel ID', true);
       if (!unitNumber) return showToast('Enter a Unit Number', true);
+      if (!shelfId) return showToast('Enter or scan a Shelf ID', true);
       if (draftItems.some(i => i.parcelId === parcelId) || state.parcels.some(p => p.parcelId === parcelId && p.parcelStatus === 'In Storage')) {
         return showToast('Duplicate active Parcel ID', true);
       }
 
       draftItems.push({
         parcelId,
-        recipientName: recipientName || 'Unlisted',
         unitNumber,
+        shelfId,
+        recipientName: recipientName || 'Unlisted',
         dateReceived: new Date().toISOString()
       });
 
-      // Keep Unit Number sticky! Clear Parcel ID (and Recipient unless locked)
       document.getElementById('recParcelId').value = '';
       document.getElementById('recUnitNumber').value = unitNumber;
+      document.getElementById('recShelfId').value = keepShelf ? shelfId : '';
       if (!keepRecipient) {
         document.getElementById('recRecipientName').value = '';
       }
       lastScannedCode = '';
       saveDraftBackup();
       renderDraftBatch();
-      showToast(`Added ${parcelId} to Unit ${unitNumber} (Unit kept for next scan)`);
+      showToast(`Added ${parcelId} · Unit ${unitNumber} · Shelf ${shelfId}`);
     }
 
     function removeDraftItem(idx) {
@@ -870,10 +1006,12 @@
       el.innerHTML = draftItems.map((item, idx) => `
         <div class="parcel-item">
           <div>
-            <strong style="font-size:1.05rem;">Unit ${item.unitNumber}</strong> <span class="inv-tracking-subtle">${item.parcelId}</span><br>
+            <strong style="font-size:1.05rem;color:var(--accent-dark);">Unit ${item.unitNumber}</strong>
+            <span class="badge b-multi" style="margin-left:6px;">Shelf ${item.shelfId}</span>
+            <span class="inv-tracking-subtle" style="margin-left:4px;">${item.parcelId}</span><br>
             <span style="font-size:0.82rem;color:var(--muted);">Recipient: ${item.recipientName}</span>
           </div>
-          <button type="button" class="danger" style="padding:6px 10px;font-size:0.75rem;" onclick="removeDraftItem(${idx})">✕</button>
+          <button type="button" class="danger" style="padding:8px 11px;font-size:0.78rem;" onclick="removeDraftItem(${idx})">✕</button>
         </div>
       `).join('');
     }
@@ -900,6 +1038,7 @@
         courierName,
         recipientName: item.recipientName,
         unitNumber: item.unitNumber,
+        shelfId: item.shelfId,
         dateReceived: item.dateReceived,
         receivePhotoUrl: '',
         claimedBy: '',
@@ -939,7 +1078,6 @@
       );
     }
 
-    // ---------------- UNIT RELEASE ----------------
     function populateActiveUnitsDatalist() {
       const units = new Set();
       state.parcels.forEach(p => {
@@ -1028,12 +1166,21 @@
     }
 
     function renderUnitChecklist(unitLabel) {
+      const shelves = [...new Set(activeUnitParcels.map(p => normalizeShelf(p.shelfId) || 'NO SHELF'))];
+      const shelfBox = document.getElementById('shelfLocationSummary');
+      shelfBox.innerHTML = `
+        <div style="font-size:0.75rem;color:var(--muted);font-weight:700;">WHERE TO PICK UP — UNIT ${unitLabel}</div>
+        <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;">
+          ${shelves.map(s => `<span class="inv-shelf-prominent" style="margin-top:0;">Shelf ${s}</span>`).join('')}
+        </div>
+      `;
+
       const banner = document.getElementById('unitSummaryBanner');
       const total = activeUnitParcels.length;
       const checkedCount = selectedReleaseIds.size;
 
       if (total > 1) {
-        banner.innerHTML = `<strong>Unit ${unitLabel} has ${total} active parcels!</strong> (${checkedCount} selected for this release). Verify if claimant is taking all ${total}.`;
+        banner.innerHTML = `<strong>Unit ${unitLabel} has ${total} active parcels!</strong> (${checkedCount} selected). Check if claimant is taking all ${total}.`;
       } else {
         banner.innerHTML = `<strong>Unit ${unitLabel}</strong> has 1 active parcel in storage.`;
       }
@@ -1041,12 +1188,15 @@
       const listEl = document.getElementById('unitChecklist');
       listEl.innerHTML = activeUnitParcels.map(p => {
         const isChecked = selectedReleaseIds.has(p.parcelId);
+        const sLabel = normalizeShelf(p.shelfId) || 'No Shelf';
         return `
           <label class="check-row ${isChecked ? 'checked' : ''}" data-pid="${p.parcelId}">
             <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleReleaseCheck('${p.parcelId}')" />
             <div style="flex:1;">
-              <strong>${p.recipientName}</strong> <span class="inv-tracking-subtle">${p.parcelId}</span><br>
-              <span style="font-size:0.78rem;color:var(--muted);">Courier: ${p.courierName} · Rec'd ${formatShortDate(p.dateReceived)}</span>
+              <span class="inv-shelf-prominent" style="margin-top:0;font-size:0.88rem;padding:2px 8px;">Shelf ${sLabel}</span>
+              <strong style="margin-left:6px;">${p.recipientName}</strong>
+              <span class="inv-tracking-subtle" style="margin-left:4px;">${p.parcelId}</span><br>
+              <span class="inv-courier-small">Courier: ${p.courierName} · Rec'd ${formatProminentDate(p.dateReceived)}</span>
             </div>
           </label>
         `;
@@ -1142,7 +1292,6 @@
       );
     }
 
-    // ---------------- END-OF-DAY SHELF AUDIT ----------------
     function startShelfAudit() {
       switchView('audit');
     }
@@ -1163,11 +1312,11 @@
       const activeMatch = state.parcels.find(p => p.parcelStatus === 'In Storage' && p.parcelId.toLowerCase() === code.toLowerCase());
       if (activeMatch) {
         if (auditScannedIds.has(activeMatch.parcelId)) {
-          showToast(`Already verified: Unit ${normalizeUnit(activeMatch.unitNumber)} (${activeMatch.parcelId})`);
+          showToast(`Already verified: Unit ${normalizeUnit(activeMatch.unitNumber)} · Shelf ${normalizeShelf(activeMatch.shelfId) || '-'}`);
         } else {
           auditScannedIds.add(activeMatch.parcelId);
           auditMissingSelected.delete(activeMatch.parcelId);
-          showToast(`Verified on shelf: Unit ${normalizeUnit(activeMatch.unitNumber)}`);
+          showToast(`Verified: Unit ${normalizeUnit(activeMatch.unitNumber)} (Shelf ${normalizeShelf(activeMatch.shelfId) || '-'})`);
         }
       } else {
         if (!auditUnlistedIds.some(id => id.toLowerCase() === code.toLowerCase())) {
@@ -1189,7 +1338,6 @@
       document.getElementById('auditUnlistedCount').textContent = auditUnlistedIds.length;
       document.getElementById('auditMissingCount').textContent = missingList.length;
 
-      // Render unlisted scans
       const unlistedSec = document.getElementById('auditUnlistedSection');
       const unlistedEl = document.getElementById('auditUnlistedList');
       if (auditUnlistedIds.length > 0) {
@@ -1198,21 +1346,20 @@
           <div class="parcel-item">
             <div>
               <strong>${code}</strong><br>
-              <span style="font-size:0.76rem;color:var(--muted);">Physically on shelf, not in active storage</span>
+              <span class="inv-courier-small">Physically on shelf, not in active storage</span>
             </div>
-            <button type="button" class="primary" style="padding:7px 11px;font-size:0.78rem;" onclick="openQuickAddModal('${code}')">+ Add</button>
+            <button type="button" class="primary" style="padding:8px 12px;font-size:0.78rem;" onclick="openQuickAddModal('${code}')">+ Add</button>
           </div>
         `).join('');
       } else {
         unlistedSec.classList.add('hidden');
       }
 
-      // Render missing / unscanned parcels
       const missingEl = document.getElementById('auditMissingList');
       const reconcileBox = document.getElementById('auditReconcileBox');
 
       if (!missingList.length) {
-        missingEl.innerHTML = '<div style="color:#4ade80;font-size:0.85rem;margin-top:8px;">All active storage parcels accounted for!</div>';
+        missingEl.innerHTML = '<div style="color:var(--success);font-size:0.85rem;font-weight:600;margin-top:8px;">All active storage parcels accounted for!</div>';
         reconcileBox.classList.add('hidden');
         return;
       }
@@ -1220,13 +1367,18 @@
       reconcileBox.classList.remove('hidden');
       missingEl.innerHTML = missingList.map(p => {
         const isChecked = auditMissingSelected.has(p.parcelId);
+        const sLabel = normalizeShelf(p.shelfId) || 'No Shelf';
         return `
           <label class="check-row ${isChecked ? 'checked' : ''}">
             <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAuditMissing('${p.parcelId}')" />
             <div style="flex:1;">
-              <div class="inv-unit-hero" style="font-size:1.08rem;">Unit ${normalizeUnit(p.unitNumber)} <span class="inv-tracking-subtle">${p.parcelId}</span></div>
-              <div class="inv-recipient" style="font-size:0.85rem;">${p.recipientName}</div>
-              <div class="inv-meta">Courier: ${p.courierName} · Rec'd ${formatShortDate(p.dateReceived)}</div>
+              <div class="inv-top-line">
+                <span class="inv-unit-hero" style="font-size:1.15rem;">Unit ${normalizeUnit(p.unitNumber)}</span>
+                <span class="inv-shelf-prominent" style="margin-top:0;font-size:0.85rem;padding:2px 8px;">Shelf ${sLabel}</span>
+                <span class="inv-tracking-subtle">${p.parcelId}</span>
+              </div>
+              <div class="inv-recipient">${p.recipientName}</div>
+              <div class="inv-courier-small">Courier: ${p.courierName} · Rec'd ${formatProminentDate(p.dateReceived)}</div>
             </div>
           </label>
         `;
@@ -1276,7 +1428,7 @@
       recalcLocalBatches();
       auditMissingSelected = new Set();
       renderAuditView();
-      showToast(`Reconciled ${ids.length} missing parcel(s) as Claimed`);
+      showToast(`Reconciled ${ids.length} unscanned parcel(s) as Claimed`);
 
       sendInBackground({
         action: 'releaseUnitParcels',
@@ -1292,6 +1444,7 @@
     function openQuickAddModal(parcelId) {
       document.getElementById('qaParcelId').value = parcelId;
       document.getElementById('qaUnitNumber').value = '';
+      document.getElementById('qaShelfId').value = '';
       document.getElementById('qaRecipientName').value = '';
       document.getElementById('qaCourierName').value = 'Shelf Audit Found';
       document.getElementById('quickAddModal').classList.remove('hidden');
@@ -1300,10 +1453,12 @@
     function saveQuickAddParcel() {
       const parcelId = document.getElementById('qaParcelId').value.trim();
       const unitNumber = normalizeUnit(document.getElementById('qaUnitNumber').value);
+      const shelfId = normalizeShelf(document.getElementById('qaShelfId').value);
       const recipientName = document.getElementById('qaRecipientName').value.trim() || 'Unlisted';
       const courierName = document.getElementById('qaCourierName').value.trim() || 'Shelf Audit Found';
 
       if (!unitNumber) return showToast('Enter a Unit Number', true);
+      if (!shelfId) return showToast('Enter a Shelf ID', true);
 
       const batchId = generateCode('B');
       const nowIso = new Date().toISOString();
@@ -1316,6 +1471,7 @@
         courierName,
         recipientName,
         unitNumber,
+        shelfId,
         dateReceived: nowIso,
         receivePhotoUrl: '',
         claimedBy: '',
@@ -1331,18 +1487,17 @@
 
       document.getElementById('quickAddModal').classList.add('hidden');
       renderAuditView();
-      showToast(`Added ${parcelId} to Unit ${unitNumber}`);
+      showToast(`Added ${parcelId} · Unit ${unitNumber} · Shelf ${shelfId}`);
 
       sendInBackground({
         action: 'receiveBatch',
         batchId,
         courierName,
-        items: [{ parcelId, recipientName, unitNumber, dateReceived: nowIso }],
+        items: [{ parcelId, recipientName, unitNumber, shelfId, dateReceived: nowIso }],
         receivePhotoBase64: ''
       });
     }
 
-    // ---------------- SHARED HELPERS ----------------
     function handlePhoto(event, mode) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1378,11 +1533,11 @@
     function sendInBackground(payload, onSuccessUrl) {
       const url = (state.settings.scriptUrl || '').trim();
       if (!url) {
-        setSyncStatus('Local Only', '#fbbf24');
+        setSyncStatus('Local Only', '#b45309');
         return;
       }
 
-      setSyncStatus('Syncing...', '#fbbf24');
+      setSyncStatus('Syncing...', '#b45309');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 14000);
 
@@ -1401,18 +1556,18 @@
             if (data.ok) {
               if (data.receivePhotoUrl && onSuccessUrl) onSuccessUrl(data.receivePhotoUrl);
               if (data.releasePhotoUrl && onSuccessUrl) onSuccessUrl(data.releasePhotoUrl);
-              setSyncStatus('Synced', '#4ade80');
+              setSyncStatus('Synced', '#2f6f44');
             } else {
-              setSyncStatus('Sheet Err', '#f87171');
+              setSyncStatus('Sheet Err', '#b91c1c');
               showToast(`Sheet warning: ${data.error}`, true);
             }
           } catch {
-            setSyncStatus('Sent', '#38bdf8');
+            setSyncStatus('Sent', '#7c4724');
           }
         })
         .catch(() => {
           clearTimeout(timer);
-          setSyncStatus('Sent / Check Sheet', '#fbbf24');
+          setSyncStatus('Sent / Check Sheet', '#b45309');
         });
     }
 
@@ -1436,7 +1591,7 @@
     async function pullFromSheet() {
       const url = (state.settings.scriptUrl || '').trim();
       if (!url) return showToast('Set Google Apps Script URL in Settings first', true);
-      setSyncStatus('Pulling...', '#fbbf24');
+      setSyncStatus('Pulling...', '#b45309');
       try {
         const res = await fetch(url, { redirect: 'follow' });
         const data = await res.json();
@@ -1449,6 +1604,7 @@
             courierName: String(r['Courier Name'] || ''),
             recipientName: String(r['Recipient Name'] || ''),
             unitNumber: normalizeUnit(r['Unit Number'] || ''),
+            shelfId: normalizeShelf(r['Shelf ID'] || ''),
             dateReceived: String(r['Date Received'] || ''),
             receivePhotoUrl: String(r['Receive Photo URL'] || ''),
             claimedBy: String(r['Claimed By'] || ''),
@@ -1458,29 +1614,22 @@
             releasePhotoUrl: String(r['Release Photo URL'] || '')
           }));
           saveState();
-          renderDashboard();
+          renderHomeBanner();
+          renderStatsTab();
           renderInventory();
           renderAuditView();
-          setSyncStatus('Synced', '#4ade80');
+          setSyncStatus('Synced', '#2f6f44');
           showToast(`Pulled ${state.parcels.length} rows from Google Sheet`);
         } else {
           throw new Error(data.error || 'Unexpected response');
         }
       } catch (err) {
-        setSyncStatus('Sync Err', '#f87171');
+        setSyncStatus('Sync Err', '#b91c1c');
         showToast(`Pull failed: ${err.message}`, true);
       }
     }
 
-    // ---------------- DASHBOARD & INVENTORY ----------------
-    function renderDashboard() {
-      const cur = state.settings.currency || '₱';
-      const stored = state.parcels.filter(p => p.parcelStatus === 'In Storage');
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const claimedToday = state.parcels.filter(p => p.parcelStatus === 'Claimed' && (p.dateClaimed || '').startsWith(todayStr));
-      const feesCollected = state.parcels.reduce((sum, p) => sum + (Number(p.feeCharged) || 0), 0);
-
-      // Check draft recovery banner
+    function renderHomeBanner() {
       const savedDraft = loadDraftBackup();
       const draftBanner = document.getElementById('draftRecoveryBanner');
       if (savedDraft && Array.isArray(savedDraft.items) && savedDraft.items.length > 0) {
@@ -1489,6 +1638,14 @@
       } else {
         draftBanner.classList.add('hidden');
       }
+    }
+
+    function renderStatsTab() {
+      const cur = state.settings.currency || '₱';
+      const stored = state.parcels.filter(p => p.parcelStatus === 'In Storage');
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const claimedToday = state.parcels.filter(p => p.parcelStatus === 'Claimed' && (p.dateClaimed || '').startsWith(todayStr));
+      const feesCollected = state.parcels.reduce((sum, p) => sum + (Number(p.feeCharged) || 0), 0);
 
       const unitMap = {};
       stored.forEach(p => {
@@ -1510,15 +1667,19 @@
       if (!multiUnits.length) {
         multiEl.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">No units currently have 2 or more parcels.</div>';
       } else {
-        multiEl.innerHTML = multiUnits.map(([unit, list]) => `
-          <div class="parcel-item">
-            <div>
-              <strong style="font-size:1.1rem;">Unit ${unit}</strong> · <span class="badge b-multi">${list.length} parcels</span><br>
-              <span style="font-size:0.78rem;color:var(--muted);">Est. pickup fee: ${cur}${calculateTieredFee(list.length)}</span>
+        multiEl.innerHTML = multiUnits.map(([unit, list]) => {
+          const shelves = [...new Set(list.map(i => normalizeShelf(i.shelfId) || '-'))].join(', ');
+          return `
+            <div class="parcel-item">
+              <div>
+                <strong style="font-size:1.12rem;color:var(--accent-dark);">Unit ${unit}</strong> · <span class="badge b-multi">${list.length} parcels</span><br>
+                <span style="font-size:0.8rem;color:var(--shelf);font-weight:700;">Shelf: ${shelves}</span>
+                <span style="font-size:0.78rem;color:var(--muted);"> · Est. fee: ${cur}${calculateTieredFee(list.length)}</span>
+              </div>
+              <button type="button" class="success" style="padding:9px 13px;font-size:0.82rem;" onclick="startReleaseFlow('${unit}')">Release</button>
             </div>
-            <button type="button" class="success" style="padding:8px 12px;font-size:0.8rem;" onclick="startReleaseFlow('${unit}')">Release</button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       const batchMap = {};
@@ -1558,27 +1719,30 @@
     function setSort(mode) {
       currentSort = mode;
       document.getElementById('sort-unit').classList.toggle('active', mode === 'unit');
+      document.getElementById('sort-shelf').classList.toggle('active', mode === 'shelf');
       document.getElementById('sort-batch').classList.toggle('active', mode === 'batch');
       renderInventory();
     }
 
     function parcelCardHtml(p) {
       const unitLabel = normalizeUnit(p.unitNumber) || 'N/A';
-      const claimedLine = p.parcelStatus === 'Claimed'
-        ? `<br>Claimed: <strong>${formatShortDate(p.dateClaimed)}</strong> (${p.claimedBy || '-'})`
+      const shelfLabel = normalizeShelf(p.shelfId) || 'NO SHELF';
+      const claimedDateLine = p.parcelStatus === 'Claimed'
+        ? `<div class="inv-date-prominent" style="color:var(--success);">Claimed: ${formatProminentDate(p.dateClaimed)} (${p.claimedBy || '-'})</div>`
         : '';
 
       return `
         <div class="parcel-item" style="cursor:pointer;" onclick="openParcelDetail('${p.parcelId}')">
           <div style="flex:1;min-width:0;">
-            <div>
+            <div class="inv-top-line">
               <span class="inv-unit-hero">Unit ${unitLabel}</span>
               <span class="inv-tracking-subtle">${p.parcelId}</span>
             </div>
+            <div><span class="inv-shelf-prominent">Shelf ${shelfLabel}</span></div>
+            <div class="inv-date-prominent">Rec'd: ${formatProminentDate(p.dateReceived)}</div>
+            ${claimedDateLine}
             <div class="inv-recipient">${p.recipientName || 'Unlisted'}</div>
-            <div class="inv-meta">
-              Courier: ${p.courierName || '-'} · Rec'd: ${formatShortDate(p.dateReceived)}${claimedLine}
-            </div>
+            <div class="inv-courier-small">Courier: ${p.courierName || '-'} · Batch ${p.batchId}</div>
           </div>
           <span class="badge ${p.parcelStatus === 'Claimed' ? 'b-claimed' : 'b-storage'}">${p.parcelStatus}</span>
         </div>
@@ -1589,7 +1753,7 @@
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const filtered = state.parcels.filter(p => {
         const matchStatus = currentFilter === 'All' || p.parcelStatus === currentFilter;
-        const hay = `${p.parcelId} ${p.batchId} ${p.recipientName} ${p.claimedBy} ${p.unitNumber} ${p.courierName}`.toLowerCase();
+        const hay = `${p.parcelId} ${p.batchId} ${p.recipientName} ${p.claimedBy} ${p.unitNumber} ${p.shelfId} ${p.courierName}`.toLowerCase();
         return matchStatus && hay.includes(q);
       });
 
@@ -1601,6 +1765,17 @@
 
       if (currentSort === 'batch') {
         const sorted = [...filtered].sort((a, b) => (b.dateReceived || '').localeCompare(a.dateReceived || ''));
+        el.innerHTML = sorted.map(parcelCardHtml).join('');
+        return;
+      }
+
+      if (currentSort === 'shelf') {
+        const sorted = [...filtered].sort((a, b) => {
+          const sa = normalizeShelf(a.shelfId) || 'ZZZ';
+          const sb = normalizeShelf(b.shelfId) || 'ZZZ';
+          if (sa !== sb) return sa.localeCompare(sb);
+          return normalizeUnit(a.unitNumber).localeCompare(normalizeUnit(b.unitNumber));
+        });
         el.innerHTML = sorted.map(parcelCardHtml).join('');
         return;
       }
@@ -1621,12 +1796,12 @@
         if (items.length >= 2) {
           const activeInUnit = items.filter(i => i.parcelStatus === 'In Storage').length;
           const releaseBtn = activeInUnit > 0
-            ? `<button type="button" class="success" style="padding:5px 10px;font-size:0.75rem;" onclick="startReleaseFlow('${unit}')">Release Unit</button>`
+            ? `<button type="button" class="success" style="padding:6px 11px;font-size:0.76rem;" onclick="startReleaseFlow('${unit}')">Release Unit</button>`
             : '';
           return `
             <div class="unit-group-box">
               <div class="unit-group-header">
-                <div><strong style="font-size:1.05rem;">Unit ${unit}</strong> <span class="badge b-multi">${items.length} parcels</span></div>
+                <div><strong style="font-size:1.12rem;color:var(--accent-dark);">Unit ${unit}</strong> <span class="badge b-multi">${items.length} parcels</span></div>
                 ${releaseBtn}
               </div>
               ${items.map(parcelCardHtml).join('')}
@@ -1644,6 +1819,7 @@
       const body = document.getElementById('detailModalBody');
       body.innerHTML = `
         <div><strong>Unit Number:</strong> ${normalizeUnit(p.unitNumber)}</div>
+        <div><strong>Shelf ID:</strong> ${normalizeShelf(p.shelfId) || '-'}</div>
         <div><strong>Parcel ID:</strong> ${p.parcelId}</div>
         <div><strong>Status:</strong> ${p.parcelStatus}</div>
         <div><strong>Batch ID:</strong> ${p.batchId} (${p.batchStatus})</div>
@@ -1661,7 +1837,6 @@
       document.getElementById('detailModal').classList.remove('hidden');
     }
 
-    // ---------------- SETTINGS & SCANNER ----------------
     function loadSettingsForm() {
       document.getElementById('cfgScriptUrl').value = state.settings.scriptUrl || '';
       document.getElementById('cfgCurrency').value = state.settings.currency || '₱';
@@ -1687,7 +1862,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `unit-parcel-ledger-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `unit-shelf-ledger-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
 
@@ -1699,8 +1874,8 @@
       el.classList.remove('hidden');
 
       if (mode === 'receive') {
-        document.getElementById('scanStatusBadge').textContent = 'Batch Scan Active';
-        document.getElementById('scanStatusBadge').style.color = '#4ade80';
+        document.getElementById('scanStatusBadge').textContent = receiveScanTarget === 'shelf' ? 'Scanning Shelf ID' : 'Scanning Parcel ID';
+        document.getElementById('scanStatusBadge').style.color = '#2f6f44';
         document.getElementById('btnStopReceiveScan').disabled = false;
       } else if (mode === 'release') {
         document.getElementById('btnStopReleaseScan').disabled = false;
@@ -1724,8 +1899,15 @@
           if (navigator.vibrate) navigator.vibrate(70);
 
           if (activeScanMode === 'receive') {
-            document.getElementById('recParcelId').value = code;
-            showToast(`Scanned ${code} — enter/confirm Unit & tap + Add Parcel Row`);
+            if (receiveScanTarget === 'shelf') {
+              document.getElementById('recShelfId').value = normalizeShelf(code);
+              setReceiveScanTarget('parcel');
+              document.getElementById('scanStatusBadge').textContent = 'Scanning Parcel ID';
+              showToast(`Shelf set to ${normalizeShelf(code)} — now scan Parcel ID`);
+            } else {
+              document.getElementById('recParcelId').value = code;
+              showToast(`Scanned parcel ${code}`);
+            }
           } else if (activeScanMode === 'release') {
             document.getElementById('relLookupInput').value = code;
             loadUnitForRelease(code, code);
@@ -1746,7 +1928,7 @@
       document.getElementById('reader-release').classList.add('hidden');
       document.getElementById('reader-audit').classList.add('hidden');
       document.getElementById('scanStatusBadge').textContent = 'Scanner Off';
-      document.getElementById('scanStatusBadge').style.color = '#94a3b8';
+      document.getElementById('scanStatusBadge').style.color = '#6e5849';
       document.getElementById('btnStopReceiveScan').disabled = true;
       document.getElementById('btnStopReleaseScan').disabled = true;
       document.getElementById('btnStopAuditScan').disabled = true;
@@ -1761,18 +1943,23 @@
       }
     }
 
-    // Event bindings
     document.getElementById('btnStartReceive').addEventListener('click', () => startReceiveFlow(null));
     document.getElementById('btnResumeDraft').addEventListener('click', () => startReceiveFlow(loadDraftBackup()));
     document.getElementById('btnStartRelease').addEventListener('click', () => startReleaseFlow(''));
     document.getElementById('btnStartAuditHome').addEventListener('click', startShelfAudit);
-    document.getElementById('btnRefreshHome').addEventListener('click', pullFromSheet);
+    document.getElementById('btnRefreshStats').addEventListener('click', pullFromSheet);
 
+    document.getElementById('targetParcelScan').addEventListener('click', () => setReceiveScanTarget('parcel'));
+    document.getElementById('targetShelfScan').addEventListener('click', () => setReceiveScanTarget('shelf'));
     document.getElementById('btnScanReceive').addEventListener('click', () => openScanner('receive'));
     document.getElementById('btnStopReceiveScan').addEventListener('click', stopScanner);
     document.getElementById('btnClearUnit').addEventListener('click', () => {
       document.getElementById('recUnitNumber').value = '';
       document.getElementById('recUnitNumber').focus();
+    });
+    document.getElementById('btnClearShelf').addEventListener('click', () => {
+      document.getElementById('recShelfId').value = '';
+      document.getElementById('recShelfId').focus();
     });
     document.getElementById('btnAddRow').addEventListener('click', addParcelToDraftBatch);
     document.getElementById('recPhotoInput').addEventListener('change', e => handlePhoto(e, 'receive'));
@@ -1792,7 +1979,6 @@
     document.getElementById('btnCancelRelease').addEventListener('click', () => confirmNavigateAway('home'));
     document.getElementById('confirmReleaseBtn').addEventListener('click', confirmRelease);
 
-    // Audit bindings
     document.getElementById('btnScanAudit').addEventListener('click', () => openScanner('audit'));
     document.getElementById('btnStopAuditScan').addEventListener('click', stopScanner);
     document.getElementById('btnAuditManualAdd').addEventListener('click', () => {
@@ -1815,6 +2001,7 @@
     document.getElementById('f-Claimed').addEventListener('click', () => setFilter('Claimed'));
     document.getElementById('f-All').addEventListener('click', () => setFilter('All'));
     document.getElementById('sort-unit').addEventListener('click', () => setSort('unit'));
+    document.getElementById('sort-shelf').addEventListener('click', () => setSort('shelf'));
     document.getElementById('sort-batch').addEventListener('click', () => setSort('batch'));
 
     document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
@@ -1823,11 +2010,12 @@
     document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
 
     document.getElementById('nav-home').addEventListener('click', () => confirmNavigateAway('home'));
+    document.getElementById('nav-stats').addEventListener('click', () => confirmNavigateAway('stats'));
     document.getElementById('nav-audit').addEventListener('click', () => confirmNavigateAway('audit'));
     document.getElementById('nav-inventory').addEventListener('click', () => confirmNavigateAway('inventory'));
     document.getElementById('nav-settings').addEventListener('click', () => confirmNavigateAway('settings'));
 
-    renderDashboard();
+    renderHomeBanner();
   </script>
 </body>
 </html>
