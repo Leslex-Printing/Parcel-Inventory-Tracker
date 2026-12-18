@@ -337,7 +337,8 @@
       font-size: 1rem;
     }
     #reader-receive {
-      max-height: 150px;
+      min-height: 200px;
+      max-height: 240px;
       overflow: hidden;
       margin-top: 6px;
       border-radius: 10px;
@@ -345,8 +346,7 @@
     }
     #reader-receive video {
       width: 100% !important;
-      height: 150px !important;
-      object-fit: cover !important;
+      height: auto !important;
     }
     .batch-summary-bar {
       display: flex;
@@ -916,6 +916,8 @@
     let isSubmitting = false;
     let lastScannedCode = '';
     let lastScannedAt = 0;
+    let sharedAudioCtx = null;
+    let unitLookupTimer = null;
 
     function defaultState() {
       return {
@@ -1025,16 +1027,23 @@
 
     function playScanBeep(freq = 1046) {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.value = freq;
         gain.gain.value = 0.08;
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(sharedAudioCtx.destination);
         osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 90);
+        osc.stop(sharedAudioCtx.currentTime + 0.09);
       } catch {}
     }
 
@@ -1235,7 +1244,9 @@
       saveDraftBackup();
       renderDraftBatch();
       showToast(`Added ${parcelId} · Unit ${unitNumber} · Shelf ${shelfId}`);
-      parcelInput.focus();
+      if (!activeScanMode) {
+        parcelInput.focus();
+      }
     }
 
     function removeDraftItem(idx) {
@@ -2134,12 +2145,15 @@
         document.getElementById('btnStopAuditScan').disabled = false;
       }
 
-      const qrboxConfig = mode === 'receive' ? { width: 240, height: 85 } : { width: 250, height: 140 };
+      const qrboxConfig = (viewfinderWidth, viewfinderHeight) => ({
+        width: Math.min(Math.floor(viewfinderWidth * 0.8), 280),
+        height: Math.min(Math.floor(viewfinderHeight * 0.7), 160)
+      });
 
       html5QrCode = new Html5Qrcode(containerId);
       html5QrCode.start(
         { facingMode: 'environment' },
-        { fps: 12, qrbox: qrboxConfig },
+        { fps: 10, qrbox: qrboxConfig },
         decodedText => {
           const code = String(decodedText || '').trim();
           const now = Date.now();
@@ -2214,7 +2228,10 @@
 
     document.getElementById('btnToggleBatchHeader').addEventListener('click', () => setBatchHeaderCollapsed(!batchHeaderCollapsed));
     document.getElementById('courierName').addEventListener('input', updateBatchSummaryBar);
-    document.getElementById('recUnitNumber').addEventListener('input', updateUnitShelfLookup);
+    document.getElementById('recUnitNumber').addEventListener('input', () => {
+      clearTimeout(unitLookupTimer);
+      unitLookupTimer = setTimeout(updateUnitShelfLookup, 120);
+    });
     document.getElementById('recShelfId').addEventListener('input', () => { manualShelfOverride = true; });
 
     document.getElementById('targetParcelScan').addEventListener('click', () => setReceiveScanTarget('parcel'));
