@@ -175,181 +175,6 @@
       cursor: pointer;
     }
     .toggle-chip input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
-
-    /* Compact Zero-Scroll Receive Batch Layout */
-    #view-receive .card {
-      padding: 8px 10px;
-      border-radius: 14px;
-      margin-bottom: 8px;
-    }
-    .rec-header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .rec-summary-chip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      margin-bottom: 6px;
-    }
-    .rec-batch-panel {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 8px;
-      margin-bottom: 6px;
-    }
-    .rec-batch-panel label {
-      margin: 2px 0 3px;
-      font-size: 0.72rem;
-    }
-    .rec-batch-panel input[type="text"],
-    .rec-batch-panel input[type="file"] {
-      padding: 7px 9px;
-      font-size: 0.85rem;
-      border-radius: 9px;
-    }
-    .rec-thumb-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 5px;
-    }
-    .rec-thumb-img {
-      width: 44px;
-      height: 36px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .rec-scan-bar {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .rec-scan-bar button {
-      padding: 7px 9px;
-      font-size: 0.75rem;
-      border-radius: 9px;
-    }
-    .rec-scan-bar button.active {
-      background: var(--accent-dark);
-      color: #fffdf9;
-    }
-    #reader-receive {
-      max-height: 150px;
-      overflow: hidden;
-      border-radius: 10px;
-      margin: 4px 0 6px;
-      border: 1px solid var(--border);
-    }
-    #reader-receive video {
-      max-height: 150px !important;
-      width: 100% !important;
-      object-fit: cover !important;
-    }
-    .rec-grid-compact label {
-      margin: 5px 0 2px;
-      font-size: 0.72rem;
-    }
-    .rec-grid-compact input {
-      padding: 8px 10px;
-      font-size: 0.92rem;
-      border-radius: 9px;
-    }
-    .rec-grid-compact input.large-unit-input {
-      padding: 9px 11px;
-      font-size: 1.04rem;
-      font-weight: 700;
-    }
-    .rec-grid-compact .row-2 {
-      gap: 6px;
-    }
-    .rec-grid-compact .unit-row-wrap {
-      gap: 6px;
-    }
-    .rec-grid-compact .big-clear-btn {
-      padding: 0 12px;
-      font-size: 0.8rem;
-      border-radius: 9px;
-    }
-    .rec-toggles-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 5px;
-    }
-    .rec-toggles-row .toggle-chip {
-      margin: 0;
-      font-size: 0.74rem;
-    }
-    .rec-add-btn {
-      width: 100%;
-      margin-top: 6px;
-      padding: 10px 12px;
-      font-size: 0.94rem;
-      border-radius: 11px;
-    }
-    .shelf-hint-bar {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 4px;
-      padding: 4px 7px;
-      border-radius: 8px;
-      background: rgba(154, 91, 19, 0.1);
-      border: 1px dashed var(--shelf);
-      font-size: 0.74rem;
-    }
-    .shelf-chip-btn {
-      padding: 2px 8px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      border-radius: 999px;
-      background: var(--shelf);
-      color: #fffdf9;
-      border: none;
-    }
-    .shelf-chip-btn.active-shelf {
-      background: var(--success);
-      outline: 2px solid var(--accent-dark);
-    }
-    .draft-scroll-box {
-      max-height: 150px;
-      overflow-y: auto;
-      margin-top: 6px;
-      padding-right: 2px;
-    }
-    .draft-scroll-box .parcel-item {
-      padding: 8px 10px;
-      margin-top: 5px;
-    }
-    .rec-footer-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .rec-footer-actions button {
-      padding: 11px 10px;
-      font-size: 0.88rem;
-      border-radius: 11px;
-    }
-
     .parcel-item {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -485,12 +310,150 @@
       margin-top: 8px;
       border: 1px solid var(--border);
     }
-    #reader-release, #reader-audit {
+    #reader-receive, #reader-release, #reader-audit {
       border-radius: 12px;
       overflow: hidden;
       margin-top: 8px;
       border: 1px solid var(--border);
     }
+
+    /* Compact, Zero-Scroll Receive Layout */
+    #view-receive .card {
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 14px;
+    }
+    #view-receive label {
+      font-size: 0.72rem;
+      margin: 6px 0 2px;
+    }
+    #view-receive input {
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      border-radius: 9px;
+    }
+    #view-receive input.large-unit-input {
+      padding: 8px 10px;
+      font-size: 1rem;
+    }
+    #reader-receive {
+      max-height: 150px;
+      overflow: hidden;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    #reader-receive video {
+      width: 100% !important;
+      height: 150px !important;
+      object-fit: cover !important;
+    }
+    .batch-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+    }
+    .batch-header-body {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-top: 6px;
+    }
+    .batch-header-body .preview-img {
+      max-height: 110px;
+      margin-top: 6px;
+    }
+    .scan-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: nowrap;
+    }
+    .scan-controls-row button {
+      padding: 7px 9px;
+      font-size: 0.74rem;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    .scan-target-group {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+    }
+    .scan-target-group button {
+      flex: 1;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .scan-target-group button.active {
+      background: var(--accent-dark);
+      color: #fffdf9;
+      border-color: var(--accent-dark);
+    }
+    .unit-shelf-hint-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+      padding: 5px 8px;
+      background: rgba(154, 91, 19, 0.1);
+      border: 1px solid rgba(154, 91, 19, 0.35);
+      border-radius: 9px;
+      font-size: 0.74rem;
+      color: var(--accent-dark);
+    }
+    .unit-shelf-hint-bar.is-new {
+      background: var(--card-2);
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    .shelf-hint-chip {
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--shelf);
+      color: #fffdf9;
+      border: none;
+      cursor: pointer;
+    }
+    .receive-inline-toggles {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .receive-inline-toggles .toggle-chip {
+      margin: 0;
+      font-size: 0.74rem;
+    }
+    .receive-inline-toggles .toggle-chip input {
+      width: 15px;
+      height: 15px;
+    }
+    .draft-scroll-container {
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 8px;
+      padding-right: 2px;
+    }
+    .draft-scroll-container .parcel-item {
+      padding: 8px 10px;
+      margin-top: 6px;
+    }
+
     .nav {
       position: fixed;
       bottom: 0;
@@ -627,98 +590,94 @@
     <!-- RECEIVE BATCH FLOW (COMPACT ZERO-SCROLL) -->
     <section id="view-receive" class="hidden">
       <div class="card">
-        <div class="rec-header-bar">
-          <h2 class="card-title" style="margin:0;font-size:0.96rem;">Receive Batch</h2>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <span id="draftCountBadge" class="pill">0 rows</span>
-            <span id="activeBatchBadge" class="pill"></span>
+        <!-- Collapsible Batch Header Summary Bar -->
+        <div class="batch-summary-bar">
+          <span id="batchSummaryText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Courier: - · Photo Pending</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span id="activeBatchBadge" class="pill" style="font-size:0.68rem;padding:2px 7px;"></span>
+            <button type="button" id="btnToggleBatchHeader" class="ghost" style="padding:4px 9px;font-size:0.72rem;border-radius:8px;">Hide</button>
           </div>
         </div>
 
-        <!-- Collapsible Batch Header Summary Chip -->
-        <div id="batchSummaryChip" class="rec-summary-chip hidden">
-          <span id="batchSummaryText" style="font-weight:600;color:var(--accent-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
-          <button type="button" id="btnEditBatchHeader" class="ghost" style="padding:3px 9px;font-size:0.72rem;border-radius:8px;flex-shrink:0;">Edit</button>
-        </div>
-
-        <!-- Expandable Courier + Drop-Off Photo Panel -->
-        <div id="batchHeaderPanel" class="rec-batch-panel">
-          <div class="row-2" style="gap:6px;align-items:end;">
+        <!-- Collapsible Courier + Drop-Off Photo Section -->
+        <div id="batchHeaderBody" class="batch-header-body">
+          <div class="row-2" style="gap:8px;align-items:end;">
             <div>
-              <label>Courier Name</label>
+              <label style="margin-top:0;">Courier Name</label>
               <input id="courierName" type="text" placeholder="SPX / J&T / Flash" />
             </div>
             <div>
-              <label>Drop-Off Photo</label>
-              <input id="recPhotoInput" type="file" accept="image/*" capture="environment" />
+              <label style="margin-top:0;">Drop-Off Photo Proof</label>
+              <input id="recPhotoInput" type="file" accept="image/*" capture="environment" style="padding:6px;font-size:0.75rem;" />
             </div>
           </div>
-          <div id="recPhotoThumbRow" class="rec-thumb-row hidden">
-            <img id="recPhotoPreview" class="rec-thumb-img" alt="Receive photo preview" />
-            <span style="font-size:0.74rem;color:var(--success);font-weight:600;">Photo attached</span>
-          </div>
+          <img id="recPhotoPreview" class="preview-img hidden" alt="Receive photo preview" />
         </div>
 
-        <!-- Slim Camera Controls & Auto-Detect Target Strip -->
-        <div class="rec-scan-bar">
-          <button type="button" id="btnScanReceive" class="primary">📷 Scan</button>
+        <!-- Slim Scan Controls Row -->
+        <div class="scan-controls-row">
+          <div class="scan-target-group">
+            <button type="button" id="targetParcelScan" class="active">Parcel</button>
+            <button type="button" id="targetShelfScan">Shelf</button>
+          </div>
+          <button type="button" id="btnScanReceive" class="primary">📷 Start Scan</button>
           <button type="button" id="btnStopReceiveScan" class="ghost" disabled>⏹ Stop</button>
-          <button type="button" id="targetParcelScan" class="ghost active">Parcel</button>
-          <button type="button" id="targetShelfScan" class="ghost">Shelf</button>
-          <span id="scanStatusBadge" class="pill" style="margin-left:auto;">Auto</span>
+          <span id="scanStatusBadge" class="pill" style="font-size:0.68rem;padding:3px 7px;">Off</span>
         </div>
 
         <!-- Short, Wide Camera Strip -->
         <div id="reader-receive" class="hidden"></div>
 
-        <!-- Compact 2-Column Entry Grid -->
-        <div class="rec-grid-compact">
-          <label>Parcel / Waybill ID</label>
-          <input id="recParcelId" type="text" placeholder="Scan or type tracking ID (auto-detects shelf QR)" autocomplete="off" />
+        <!-- Compact Entry Grid -->
+        <!-- Row 1: Parcel ID -->
+        <label>Parcel / Waybill ID</label>
+        <input id="recParcelId" type="text" placeholder="Scan or type parcel tracking ID" />
 
-          <label>Unit Number</label>
-          <div class="unit-row-wrap">
-            <input id="recUnitNumber" class="large-unit-input" type="text" inputmode="numeric" placeholder="Unit # (e.g., 242, 1005)" autocomplete="off" />
-            <button type="button" id="btnClearUnit" class="danger big-clear-btn">Clear</button>
-          </div>
-
-          <!-- Smart Unit-to-Shelf Hint Strip -->
-          <div id="unitShelfHint" class="shelf-hint-bar hidden"></div>
-
-          <div class="row-2">
-            <div>
-              <label>Shelf ID</label>
-              <div class="unit-row-wrap">
-                <input id="recShelfId" type="text" placeholder="e.g., S1-A" autocomplete="off" />
-                <button type="button" id="btnClearShelf" class="ghost" style="padding:0 8px;font-size:0.76rem;border-radius:9px;">✕</button>
-              </div>
-            </div>
-            <div>
-              <label>Recipient Name</label>
-              <input id="recRecipientName" type="text" placeholder="Name on label" autocomplete="off" />
-            </div>
-          </div>
-
-          <div class="rec-toggles-row">
-            <label class="toggle-chip">
-              <input type="checkbox" id="chkKeepShelf" checked />
-              Keep Shelf
-            </label>
-            <label class="toggle-chip">
-              <input type="checkbox" id="chkKeepRecipient" />
-              Keep Name
-            </label>
-          </div>
-
-          <button type="button" id="btnAddRow" class="primary rec-add-btn">+ Add Parcel</button>
+        <!-- Row 2: Unit Number + Compact Clear -->
+        <label>Unit Number (Numeric Keypad)</label>
+        <div class="unit-row-wrap" style="gap:6px;">
+          <input id="recUnitNumber" class="large-unit-input" type="text" inputmode="numeric" placeholder="e.g., 242, 1005, 9A" />
+          <button type="button" id="btnClearUnit" class="danger" style="padding:0 12px;font-size:0.8rem;border-radius:9px;white-space:nowrap;">Clear</button>
         </div>
 
-        <!-- Scrollable Draft List Below -->
-        <div id="draftBatchList" class="draft-scroll-box"></div>
+        <!-- Smart Unit-to-Shelf Hint Strip -->
+        <div id="unitShelfHintBar" class="unit-shelf-hint-bar hidden"></div>
 
-        <div class="rec-footer-actions">
-          <button type="button" id="btnCancelReceive" class="ghost">Discard</button>
-          <button type="button" id="submitBatchBtn" class="success">Save Batch (0)</button>
+        <!-- Row 3: Shelf ID + Recipient Name -->
+        <div class="row-2" style="gap:8px;">
+          <div>
+            <label>Shelf ID / Rack</label>
+            <div class="unit-row-wrap" style="gap:4px;">
+              <input id="recShelfId" type="text" placeholder="S1-A" />
+              <button type="button" id="btnClearShelf" class="ghost" style="padding:0 9px;font-size:0.78rem;border-radius:9px;">✕</button>
+            </div>
+          </div>
+          <div>
+            <label>Recipient Name</label>
+            <input id="recRecipientName" type="text" placeholder="Name on parcel" />
+          </div>
+        </div>
+
+        <!-- Row 4: Slim Inline Toggles + Add Parcel Button -->
+        <div class="receive-inline-toggles">
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkKeepShelf" checked />
+            Keep Shelf
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkKeepRecipient" />
+            Keep Name
+          </label>
+        </div>
+
+        <button type="button" id="btnAddRow" class="primary" style="width:100%;margin-top:8px;padding:11px;font-size:0.95rem;border-radius:10px;">+ Add Parcel</button>
+
+        <!-- Scrollable Draft List -->
+        <div id="draftBatchList" class="draft-scroll-container"></div>
+
+        <div class="row-2" style="margin-top:8px;gap:8px;">
+          <button type="button" id="btnCancelReceive" class="ghost" style="padding:10px;font-size:0.86rem;">Discard & Exit</button>
+          <button type="button" id="submitBatchBtn" class="success" style="padding:10px;font-size:0.86rem;">Save & Sync Batch</button>
         </div>
       </div>
     </section>
@@ -758,7 +717,7 @@
           <div class="fee-banner">
             <div>
               <div style="font-size:0.78rem;color:var(--success);font-weight:700;">Tiered Release Fee (<span id="selectedCountLabel">0</span> parcel/s)</div>
-              <div style="font-size:0.72rem;color:var(--muted);">1–3: ₱10 · 4+: ₱10 + ₱5/extra</div>
+              <div style="font-size:0.72rem;color:var(--muted);">1–3: ₱10 · Extra: +₱5 each</div>
             </div>
             <div id="calculatedFeeDisplay" style="font-size:1.35rem;font-weight:800;color:var(--success);">₱0</div>
           </div>
@@ -880,7 +839,7 @@
         <div style="margin-top:12px;font-size:0.8rem;color:var(--muted);line-height:1.45;">
           <strong>Tiered Release Fee:</strong><br>
           • 1–3 parcels: ₱10 flat<br>
-          • 4+ parcels: ₱10 + ₱5 per parcel beyond 3 (recorded on lead row)
+          • Extra parcels (4+): +₱5 each (recorded on lead row)
         </div>
 
         <button type="button" id="btnSaveSettings" class="primary" style="width:100%;margin-top:14px;">Save Settings</button>
@@ -949,16 +908,14 @@
     let currentFilter = 'In Storage';
     let currentSort = 'unit';
     let receiveScanTarget = 'parcel';
+    let manualShelfOverride = false;
+    let lastLookedUpUnit = '';
+    let batchHeaderCollapsed = false;
     let html5QrCode = null;
     let activeScanMode = null;
     let isSubmitting = false;
     let lastScannedCode = '';
     let lastScannedAt = 0;
-
-    // Smart shelf auto-fill tracking
-    let lastAutoFilledUnit = '';
-    let shelfManuallyOverridden = false;
-    let batchHeaderCollapsed = false;
 
     function defaultState() {
       return {
@@ -1051,10 +1008,6 @@
       return String(s || '').trim().toUpperCase();
     }
 
-    function isShelfCode(code) {
-      return /^[A-Z0-9-]{2,6}$/i.test(String(code || '').trim());
-    }
-
     function formatProminentDate(iso) {
       if (!iso) return '-';
       const d = new Date(iso);
@@ -1127,119 +1080,94 @@
       receiveScanTarget = target;
       document.getElementById('targetParcelScan').classList.toggle('active', target === 'parcel');
       document.getElementById('targetShelfScan').classList.toggle('active', target === 'shelf');
-      if (activeScanMode === 'receive') {
-        const badge = document.getElementById('scanStatusBadge');
-        badge.textContent = target === 'shelf' ? 'Shelf' : 'Parcel';
-        badge.style.color = '#2f6f44';
-      }
     }
 
-    function updateBatchHeaderCollapse() {
-      const panel = document.getElementById('batchHeaderPanel');
-      const chip = document.getElementById('batchSummaryChip');
-      const courier = (document.getElementById('courierName').value || '').trim() || 'Courier';
-      const photoLabel = receivePhotoBase64 ? 'Photo ✓' : 'No photo';
-
-      if (batchHeaderCollapsed) {
-        panel.classList.add('hidden');
-        chip.classList.remove('hidden');
-        document.getElementById('batchSummaryText').textContent = `${courier} · ${photoLabel}`;
-      } else {
-        panel.classList.remove('hidden');
-        chip.classList.add('hidden');
-      }
+    function updateBatchSummaryBar() {
+      const courier = document.getElementById('courierName').value.trim() || '-';
+      const photoText = receivePhotoBase64 ? 'Photo ✓' : 'Photo Pending';
+      document.getElementById('batchSummaryText').textContent = `Courier: ${courier} · ${photoText}`;
     }
 
-    function getUnitStorageShelves(unitNormalized) {
-      if (!unitNormalized) return [];
-      const counts = {};
-      const order = [];
-      state.parcels.forEach(p => {
-        if (p.parcelStatus === 'In Storage' && normalizeUnit(p.unitNumber) === unitNormalized) {
+    function setBatchHeaderCollapsed(collapsed) {
+      batchHeaderCollapsed = collapsed;
+      const body = document.getElementById('batchHeaderBody');
+      const btn = document.getElementById('btnToggleBatchHeader');
+      body.classList.toggle('hidden', collapsed);
+      btn.textContent = collapsed ? 'Edit' : 'Hide';
+      updateBatchSummaryBar();
+    }
+
+    function updateUnitShelfLookup() {
+      const unitInput = document.getElementById('recUnitNumber');
+      const shelfInput = document.getElementById('recShelfId');
+      const hintBar = document.getElementById('unitShelfHintBar');
+      const normUnit = normalizeUnit(unitInput.value);
+
+      if (!normUnit) {
+        hintBar.classList.add('hidden');
+        hintBar.innerHTML = '';
+        lastLookedUpUnit = '';
+        return;
+      }
+
+      const unitChanged = normUnit !== lastLookedUpUnit;
+      lastLookedUpUnit = normUnit;
+
+      const activeForUnit = state.parcels.filter(
+        p => p.parcelStatus === 'In Storage' && normalizeUnit(p.unitNumber) === normUnit
+      );
+
+      if (activeForUnit.length > 0) {
+        const shelfCounts = {};
+        activeForUnit.forEach(p => {
           const s = normalizeShelf(p.shelfId);
-          if (!s) return;
-          if (!counts[s]) {
-            counts[s] = 0;
-            order.push(s);
-          }
-          counts[s] += 1;
+          if (s) shelfCounts[s] = (shelfCounts[s] || 0) + 1;
+        });
+
+        const uniqueShelves = Object.keys(shelfCounts);
+        const bestShelf = uniqueShelves.sort((a, b) => shelfCounts[b] - shelfCounts[a])[0] || '';
+
+        hintBar.classList.remove('hidden', 'is-new');
+        const chipsHtml = uniqueShelves.map(s => {
+          const safeS = s.replace(/'/g, "\\'");
+          return `<button type="button" class="shelf-hint-chip" onclick="selectHintShelf('${safeS}')">${s}</button>`;
+        }).join('');
+
+        hintBar.innerHTML = `<span>In Storage (${activeForUnit.length}):</span> ${chipsHtml || '<span>No shelf assigned</span>'}`;
+
+        if (bestShelf && (!manualShelfOverride || unitChanged)) {
+          shelfInput.value = bestShelf;
+          if (unitChanged) manualShelfOverride = false;
         }
-      });
-      return order
-        .map(shelf => ({ shelf, count: counts[shelf] }))
-        .sort((a, b) => b.count - a.count || order.indexOf(a.shelf) - order.indexOf(b.shelf));
-    }
-
-    function selectHintShelf(shelf) {
-      const norm = normalizeShelf(shelf);
-      document.getElementById('recShelfId').value = norm;
-      shelfManuallyOverridden = true;
-      renderUnitShelfHint();
-    }
-
-    function renderUnitShelfHint() {
-      const hintEl = document.getElementById('unitShelfHint');
-      const unitNorm = normalizeUnit(document.getElementById('recUnitNumber').value);
-      const currentShelf = normalizeShelf(document.getElementById('recShelfId').value);
-
-      if (!unitNorm) {
-        hintEl.classList.add('hidden');
-        hintEl.innerHTML = '';
-        return;
-      }
-
-      const activeCount = state.parcels.filter(
-        p => p.parcelStatus === 'In Storage' && normalizeUnit(p.unitNumber) === unitNorm
-      ).length;
-      const shelves = getUnitStorageShelves(unitNorm);
-
-      if (!activeCount && !shelves.length) {
-        hintEl.classList.add('hidden');
-        hintEl.innerHTML = '';
-        return;
-      }
-
-      const chipsHtml = shelves.map(({ shelf }) => {
-        const isActive = currentShelf === shelf ? 'active-shelf' : '';
-        return `<button type="button" class="shelf-chip-btn ${isActive}" onclick="selectHintShelf('${shelf}')">${shelf}</button>`;
-      }).join('');
-
-      hintEl.innerHTML = `
-        <span style="font-weight:700;color:var(--accent-dark);">In Storage (${activeCount}):</span>
-        ${chipsHtml || '<span style="color:var(--muted);">No shelf tag</span>'}
-      `;
-      hintEl.classList.remove('hidden');
-    }
-
-    function handleUnitInputLookup() {
-      const unitNorm = normalizeUnit(document.getElementById('recUnitNumber').value);
-      if (unitNorm !== lastAutoFilledUnit) {
-        lastAutoFilledUnit = unitNorm;
-        shelfManuallyOverridden = false;
-
-        if (unitNorm) {
-          const shelves = getUnitStorageShelves(unitNorm);
-          if (shelves.length > 0 && !shelfManuallyOverridden) {
-            document.getElementById('recShelfId').value = shelves[0].shelf;
-          }
+      } else {
+        hintBar.classList.remove('hidden');
+        hintBar.classList.add('is-new');
+        hintBar.innerHTML = `<span>New unit in storage</span>`;
+        if (unitChanged) {
+          manualShelfOverride = false;
         }
       }
-      renderUnitShelfHint();
     }
 
-    function updateDraftButtons() {
-      const n = draftItems.length;
-      document.getElementById('draftCountBadge').textContent = `${n} ${n === 1 ? 'row' : 'rows'}`;
-      document.getElementById('submitBatchBtn').textContent = `Save Batch (${n})`;
+    function selectHintShelf(shelfCode) {
+      const shelfInput = document.getElementById('recShelfId');
+      shelfInput.value = normalizeShelf(shelfCode);
+      manualShelfOverride = true;
+      showToast(`Shelf set to ${normalizeShelf(shelfCode)}`);
+    }
+
+    function updateSubmitBatchButton() {
+      const btn = document.getElementById('submitBatchBtn');
+      const count = draftItems.length;
+      btn.textContent = count > 0 ? `Save Batch (${count})` : 'Save & Sync Batch';
     }
 
     function startReceiveFlow(resumeDraft = null) {
       isSubmitting = false;
       receivePhotoBase64 = '';
       lastScannedCode = '';
-      lastAutoFilledUnit = '';
-      shelfManuallyOverridden = false;
-      batchHeaderCollapsed = false;
+      manualShelfOverride = false;
+      lastLookedUpUnit = '';
       setReceiveScanTarget('parcel');
 
       if (resumeDraft) {
@@ -1258,12 +1186,13 @@
       document.getElementById('recShelfId').value = '';
       document.getElementById('recRecipientName').value = '';
       document.getElementById('recPhotoInput').value = '';
-      document.getElementById('recPhotoThumbRow').classList.add('hidden');
-      document.getElementById('unitShelfHint').classList.add('hidden');
+      document.getElementById('recPhotoPreview').classList.add('hidden');
+      document.getElementById('unitShelfHintBar').classList.add('hidden');
+      document.getElementById('unitShelfHintBar').innerHTML = '';
+
+      setBatchHeaderCollapsed(false);
       const btn = document.getElementById('submitBatchBtn');
       btn.disabled = false;
-      updateBatchHeaderCollapse();
-      updateDraftButtons();
       renderDraftBatch();
       switchView('receive');
     }
@@ -1299,28 +1228,27 @@
       if (!keepRecipient) {
         document.getElementById('recRecipientName').value = '';
       }
-      lastAutoFilledUnit = unitNumber;
-      shelfManuallyOverridden = keepShelf;
+      if (!keepShelf) {
+        manualShelfOverride = false;
+      }
       lastScannedCode = '';
       saveDraftBackup();
-      updateDraftButtons();
-      renderUnitShelfHint();
       renderDraftBatch();
-      parcelInput.focus();
       showToast(`Added ${parcelId} · Unit ${unitNumber} · Shelf ${shelfId}`);
+      parcelInput.focus();
     }
 
     function removeDraftItem(idx) {
       draftItems.splice(idx, 1);
       saveDraftBackup();
-      updateDraftButtons();
       renderDraftBatch();
     }
 
     function renderDraftBatch() {
+      updateSubmitBatchButton();
       const el = document.getElementById('draftBatchList');
       if (!draftItems.length) {
-        el.innerHTML = '<div style="color:var(--muted);font-size:0.78rem;padding:4px 2px;">No parcel rows added yet.</div>';
+        el.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;padding:4px 2px;">No parcel rows added yet.</div>';
         return;
       }
       el.innerHTML = draftItems.map((item, idx) => `
@@ -1331,7 +1259,7 @@
             <span class="inv-tracking-subtle" style="margin-left:4px;">${item.parcelId}</span><br>
             <span style="font-size:0.76rem;color:var(--muted);">Recipient: ${item.recipientName}</span>
           </div>
-          <button type="button" class="danger" style="padding:6px 10px;font-size:0.76rem;" onclick="removeDraftItem(${idx})">✕</button>
+          <button type="button" class="danger" style="padding:6px 9px;font-size:0.74rem;" onclick="removeDraftItem(${idx})">✕</button>
         </div>
       `).join('');
     }
@@ -1376,7 +1304,7 @@
       clearDraftBackup();
       isSubmitting = false;
       btn.disabled = false;
-      updateDraftButtons();
+      updateSubmitBatchButton();
 
       showToast(`Batch ${batchIdToSave} saved (${itemsToSave.length} parcels)`);
       switchView('home');
@@ -1837,9 +1765,9 @@
             receivePhotoBase64 = compressed;
             const prev = document.getElementById('recPhotoPreview');
             prev.src = compressed;
-            document.getElementById('recPhotoThumbRow').classList.remove('hidden');
-            batchHeaderCollapsed = true;
-            updateBatchHeaderCollapse();
+            prev.classList.remove('hidden');
+            setBatchHeaderCollapsed(true);
+            showToast('Drop-off photo attached');
           } else {
             releasePhotoBase64 = compressed;
             const prev = document.getElementById('relPhotoPreview');
@@ -2196,11 +2124,9 @@
       el.classList.remove('hidden');
 
       if (mode === 'receive') {
-        batchHeaderCollapsed = true;
-        updateBatchHeaderCollapse();
-        const badge = document.getElementById('scanStatusBadge');
-        badge.textContent = receiveScanTarget === 'shelf' ? 'Shelf' : 'Parcel';
-        badge.style.color = '#2f6f44';
+        setBatchHeaderCollapsed(true);
+        document.getElementById('scanStatusBadge').textContent = receiveScanTarget === 'shelf' ? 'Shelf' : 'Parcel';
+        document.getElementById('scanStatusBadge').style.color = '#2f6f44';
         document.getElementById('btnStopReceiveScan').disabled = false;
       } else if (mode === 'release') {
         document.getElementById('btnStopReleaseScan').disabled = false;
@@ -2208,9 +2134,7 @@
         document.getElementById('btnStopAuditScan').disabled = false;
       }
 
-      const qrboxConfig = mode === 'receive'
-        ? { width: 240, height: 85 }
-        : { width: 250, height: 140 };
+      const qrboxConfig = mode === 'receive' ? { width: 240, height: 85 } : { width: 250, height: 140 };
 
       html5QrCode = new Html5Qrcode(containerId);
       html5QrCode.start(
@@ -2228,14 +2152,21 @@
           if (navigator.vibrate) navigator.vibrate(70);
 
           if (activeScanMode === 'receive') {
-            const detectedShelf = receiveScanTarget === 'shelf' || isShelfCode(code);
-            if (detectedShelf) {
-              const normShelf = normalizeShelf(code);
-              document.getElementById('recShelfId').value = normShelf;
-              shelfManuallyOverridden = true;
+            const upperCode = code.toUpperCase();
+            const isAutoShelf = /^[A-Z0-9-]{2,6}$/.test(upperCode);
+
+            if (isAutoShelf) {
+              document.getElementById('recShelfId').value = normalizeShelf(upperCode);
+              manualShelfOverride = true;
               setReceiveScanTarget('parcel');
-              renderUnitShelfHint();
-              showToast(`Shelf set to ${normShelf} — ready for Parcel ID`);
+              document.getElementById('scanStatusBadge').textContent = 'Parcel';
+              showToast(`Auto-detected Shelf: ${normalizeShelf(upperCode)}`);
+            } else if (receiveScanTarget === 'shelf') {
+              document.getElementById('recShelfId').value = normalizeShelf(code);
+              manualShelfOverride = true;
+              setReceiveScanTarget('parcel');
+              document.getElementById('scanStatusBadge').textContent = 'Parcel';
+              showToast(`Shelf set to ${normalizeShelf(code)} — now scan Parcel ID`);
             } else {
               document.getElementById('recParcelId').value = code;
               showToast(`Scanned parcel ${code}`);
@@ -2259,9 +2190,8 @@
       document.getElementById('reader-receive').classList.add('hidden');
       document.getElementById('reader-release').classList.add('hidden');
       document.getElementById('reader-audit').classList.add('hidden');
-      const badge = document.getElementById('scanStatusBadge');
-      badge.textContent = 'Auto';
-      badge.style.color = '#6e5849';
+      document.getElementById('scanStatusBadge').textContent = 'Off';
+      document.getElementById('scanStatusBadge').style.color = '#6e5849';
       document.getElementById('btnStopReceiveScan').disabled = true;
       document.getElementById('btnStopReleaseScan').disabled = true;
       document.getElementById('btnStopAuditScan').disabled = true;
@@ -2282,32 +2212,23 @@
     document.getElementById('btnStartAuditHome').addEventListener('click', startShelfAudit);
     document.getElementById('btnRefreshStats').addEventListener('click', pullFromSheet);
 
-    document.getElementById('btnEditBatchHeader').addEventListener('click', () => {
-      batchHeaderCollapsed = false;
-      updateBatchHeaderCollapse();
-    });
-    document.getElementById('courierName').addEventListener('input', saveDraftBackup);
+    document.getElementById('btnToggleBatchHeader').addEventListener('click', () => setBatchHeaderCollapsed(!batchHeaderCollapsed));
+    document.getElementById('courierName').addEventListener('input', updateBatchSummaryBar);
+    document.getElementById('recUnitNumber').addEventListener('input', updateUnitShelfLookup);
+    document.getElementById('recShelfId').addEventListener('input', () => { manualShelfOverride = true; });
 
     document.getElementById('targetParcelScan').addEventListener('click', () => setReceiveScanTarget('parcel'));
     document.getElementById('targetShelfScan').addEventListener('click', () => setReceiveScanTarget('shelf'));
     document.getElementById('btnScanReceive').addEventListener('click', () => openScanner('receive'));
     document.getElementById('btnStopReceiveScan').addEventListener('click', stopScanner);
-    document.getElementById('recUnitNumber').addEventListener('input', handleUnitInputLookup);
-    document.getElementById('recShelfId').addEventListener('input', () => {
-      shelfManuallyOverridden = true;
-      renderUnitShelfHint();
-    });
     document.getElementById('btnClearUnit').addEventListener('click', () => {
       document.getElementById('recUnitNumber').value = '';
-      lastAutoFilledUnit = '';
-      shelfManuallyOverridden = false;
-      renderUnitShelfHint();
+      updateUnitShelfLookup();
       document.getElementById('recUnitNumber').focus();
     });
     document.getElementById('btnClearShelf').addEventListener('click', () => {
       document.getElementById('recShelfId').value = '';
-      shelfManuallyOverridden = true;
-      renderUnitShelfHint();
+      manualShelfOverride = true;
       document.getElementById('recShelfId').focus();
     });
     document.getElementById('btnAddRow').addEventListener('click', addParcelToDraftBatch);
@@ -2342,4 +2263,29 @@
     document.getElementById('btnAuditSelectAllMissing').addEventListener('click', selectAllAuditMissing);
     document.getElementById('btnReconcileMissing').addEventListener('click', reconcileMissingParcels);
     document.getElementById('btnCloseQuickAdd').addEventListener('click', () => document.getElementById('quickAddModal').classList.add('hidden'));
-    document.getElementById('btnSaveQuickAdd').addEventListener('click
+    document.getElementById('btnSaveQuickAdd').addEventListener('click', saveQuickAddParcel);
+
+    document.getElementById('btnPullSheet').addEventListener('click', pullFromSheet);
+    document.getElementById('searchInput').addEventListener('input', renderInventory);
+    document.getElementById('f-In Storage').addEventListener('click', () => setFilter('In Storage'));
+    document.getElementById('f-Claimed').addEventListener('click', () => setFilter('Claimed'));
+    document.getElementById('f-All').addEventListener('click', () => setFilter('All'));
+    document.getElementById('sort-unit').addEventListener('click', () => setSort('unit'));
+    document.getElementById('sort-shelf').addEventListener('click', () => setSort('shelf'));
+    document.getElementById('sort-batch').addEventListener('click', () => setSort('batch'));
+
+    document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
+    document.getElementById('btnExportJson').addEventListener('click', exportJson);
+    document.getElementById('btnClearCache').addEventListener('click', clearLocalCache);
+    document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
+
+    document.getElementById('nav-home').addEventListener('click', () => confirmNavigateAway('home'));
+    document.getElementById('nav-stats').addEventListener('click', () => confirmNavigateAway('stats'));
+    document.getElementById('nav-audit').addEventListener('click', () => confirmNavigateAway('audit'));
+    document.getElementById('nav-inventory').addEventListener('click', () => confirmNavigateAway('inventory'));
+    document.getElementById('nav-settings').addEventListener('click', () => confirmNavigateAway('settings'));
+
+    renderHomeBanner();
+  </script>
+</body>
+</html>
